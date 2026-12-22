@@ -1,0 +1,8 @@
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#160b12;min-height:100%}
+body{display:flex;align-items:center;justify-content:center;font-family:Verdana,Geneva,sans-serif}
+#stage{position:relative;width:min(100vw,160vh);line-height:0}
+canvas{width:100%;height:auto;display:block;background:#2a1220}
+#gl{position:relative}
+#game{position:absolute;inset:0;background:transparent;cursor:pointer}
+#smoke{position:absolute;left:0;bottom:0;background:#000;color:#8fe8b8;font:14px monospace;line-height:1.4;padding:6px;white-space:pre-wrap}
