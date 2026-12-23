@@ -42,6 +42,7 @@ const deadweightManifest = {
   racers: 12,
   items: 12,
   tracks: 6,
+  layouts: 12,
   laps: 3,
 } as const;
 function auditDeadweightHandIn(outputDir: string): string {
@@ -64,6 +65,7 @@ function auditDeadweightHandIn(outputDir: string): string {
     `racers=${deadweightManifest.racers}`,
     `items=${deadweightManifest.items}`,
     `tracks=${deadweightManifest.tracks}`,
+    `layouts=${deadweightManifest.layouts}`,
     `laps=${deadweightManifest.laps}`,
     `shots=${deadweightShots.length}/${deadweightShots.length}`,
   ].join(" ");

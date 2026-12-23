@@ -1,4 +1,4 @@
-# DEADWEIGHT GP — 1 item held = +8 kg = −6 km/h: hold the rocket for the last lap or fire it now and finish empty · 12 racers · 12 crate items · 6 tracks · 3 laps
+# DEADWEIGHT GP — 1 item held = +8 kg = −6 km/h: hold the rocket for the last lap or fire it now and finish empty · 12 racers · 12 crate items · 12 layouts (6 tracks × 2 directions) · 3 laps
 
 [![make.fun](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
 [![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/Arkaeppz/deadweight-gp/rank.svg)](https://make.fun/badge/best-kart-racer-game-20261222-1600)
@@ -21,13 +21,14 @@ at 118. The loser is named on the dilemma card in every frame.
   gantry carrying the law, glowing item-box rows (? +8 KG), grandstand
   crowd, hot-air balloons, bunting, confetti and hill rings under a
   bright saturated sky
-- 6 tracks, each its own layout and palette: Sunburst Circuit, Timber
+- 12 layouts: 6 tracks, each its own layout and palette, every one
+  raceable in both directions (T reverses the circuit): Sunburst Circuit, Timber
   Hollow (bright forest), Cinder Caldera (volcano), Coral Harbor Coast,
-  Alpine Balloon Pass, Neon Manifest Yard. Keys 1–6
+  Alpine Balloon Pass, Neon Manifest Yard. Keys 1–6, T reverse
 - 12 racers with named rivals (MARA, JUNO, PIKE, SOLA, BRIX, TESS, OTTO,
   NIA, RUE, KODA, VEX), spline AI with rubber-banding, their own crate
-  stacks and item use — the law applies to them too. Live standings
-  list with every kart's carried kg, minimap with 12 dots
+  stacks and item use — the law applies to them too. Live rival strip
+  with gaps, minimap outline with 12 dots
 - 12 crate items: rocket (spins the kart ahead), banana (slick peel),
   shield (6 s immunity), magnet (steals a crate from ahead), turbo
   (+25 km/h), oil (wide slick), horn (blast spins karts alongside),
@@ -48,7 +49,7 @@ at 118. The loser is named on the dilemma card in every frame.
 
 - **W / ↑** drive, **S / ↓** brake, **A/D / ←/→** steer (mouse lean too)
 - **Space / E** use oldest crate, **Q** dump newest crate and run light
-- **Shift** drift, **1–6** pick track, **Enter** start, **R** restart
+- **Shift** drift, **1–6** pick track, **T** reverse layout, **Enter** start, **R** restart
 - Click left/right bottom corners to dump/use on touch
 
 ## Run

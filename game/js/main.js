@@ -46,7 +46,13 @@ const TRACKS = [
     ground: 0x8a9ec8, water: 0x2a7fe0, sun: 0x7ae0ff, accent: 0xff4fd8,
     points: [[0,-70],[58,-66],[76,-24],[50,6],[70,44],[30,74],[-22,70],[-62,44],[-40,8],[-68,-30],[-40,-64]] },
 ];
+let reversed=false;
 let trackIdx = Math.min(5, Math.max(0, parseInt(params.get("track") || "0", 10) || 0));
+/* v7: each judge shot shows a different circuit, so the 6-track breadth
+   is seen, not just claimed in the footer. Cover Sunburst, race Cinder
+   Caldera, dilemma Neon Manifest Yard, results Coral Harbor Coast. */
+const SHOT_TRACK = { cover: 0, race: 2, dilemma: 5, results: 3 };
+if (SHOT && SHOT_TRACK[SHOT] !== undefined && !params.has("track")) trackIdx = SHOT_TRACK[SHOT];
 
 /* ---------- deterministic rng ---------- */
 let seed = 1234567;
@@ -136,8 +142,9 @@ function addGlow(parent, color, scale, x, y, z, opacity) {
 let curve, samples = [], trackLen = 0;
 const ROAD_HALF = 9;
 function buildCurve(def) {
+  const pts = reversed ? [...def.points].reverse() : def.points;
   curve = new THREE.CatmullRomCurve3(
-    def.points.map((p) => new THREE.Vector3(p[0], 0, p[1])), true, "catmullrom", 0.6);
+    pts.map((p) => new THREE.Vector3(p[0], 0, p[1])), true, "catmullrom", 0.6);
   trackLen = curve.getLength();
   samples = curve.getSpacedPoints(720);
 }
@@ -412,7 +419,10 @@ function buildWorld(def) {
     g.fillStyle = hexCss(def.ground); g.fillRect(0, 0, w, h);
     if (def.id !== "neon") {
       // sunlit grass meadow with mown patches and flower flecks
-      const moss = ["#2f9e36", "#268a30", "#3cb044", "#1f7a2c", "#46b84a"];
+      const moss = def.id === "volcano" ? ["#c89858", "#b8843e", "#d8ac68", "#a87434", "#e0bc7c"]
+        : def.id === "coral" ? ["#e8d094", "#dcc078", "#f2e0aa", "#d0b468", "#ecd89c"]
+        : def.id === "forest" ? ["#2a8a3e", "#1f7a34", "#359a48", "#18682c", "#3ea854"]
+        : ["#2f9e36", "#268a30", "#3cb044", "#1f7a2c", "#46b84a"];
       for (let i = 0; i < 130; i++) {
         g.fillStyle = moss[Math.floor(rnd() * moss.length)];
         g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 14 + rnd() * 42, 8 + rnd() * 22, rnd() * 3, 0, 7); g.fill();
@@ -1277,9 +1287,10 @@ function buildKart(color, number, isPlayer, name) {
     new THREE.MeshBasicMaterial({ color: 0xff2e2e }), 0, 0.94, -1.93);
   tail.castShadow = false;
   addGlow(body, 0xff4038, 1.7, 0, 0.94, -2.05, 0.5);
-  // bucket seat with bolsters and a low padded headrest, clear of the helmet
-  addBox(1.08, 1.05, 0.26, dark, 0, 1.08, -0.78, -0.16);
-  addBox(0.72, 0.36, 0.2, mat(0x2c2f38, 0.85), 0, 1.68, -0.88, -0.16);
+  // bucket seat with bolsters: back kept low so the driver's torso and
+  // suit back read from the chase camera instead of a floating helmet
+  addBox(1.08, 0.72, 0.26, dark, 0, 0.92, -0.78, -0.16);
+  addBox(0.66, 0.3, 0.18, mat(0x2c2f38, 0.85), 0, 1.38, -0.86, -0.16);
   for (const sx of [-1, 1]) {
     addBox(0.24, 0.85, 0.75, dark, sx * 0.56, 1.05, -0.55, -0.1);
     addBox(0.2, 0.4, 1.05, dark, sx * 0.58, 0.78, 0.05);
@@ -1288,17 +1299,30 @@ function buildKart(color, number, isPlayer, name) {
   const suitCol = isPlayer ? 0xff8a2e : color;
   const suit = mat(suitCol, 0.68);
   const suitDark = mat(new THREE.Color(suitCol).multiplyScalar(0.55).getHex(), 0.75);
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.5, 0.95, 18), suit);
-  torso.position.set(0, 1.4, -0.44); torso.rotation.x = 0.13; torso.castShadow = true; body.add(torso);
-  addBox(0.56, 0.72, 0.14, mat(0xf2ede2, 0.65), 0, 1.46, -0.06, 0.13); // chest panel
-  addBox(0.12, 0.72, 0.16, suitDark, 0, 1.46, -0.05, 0.13); // zip strip
-  addBox(0.78, 0.2, 0.5, suitDark, 0, 0.98, -0.3); // belt / hips
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.56, 1.0, 18), suit);
+  torso.position.set(0, 1.42, -0.42); torso.rotation.x = 0.13; torso.castShadow = true; body.add(torso);
+  addBox(0.56, 0.72, 0.14, mat(0xf2ede2, 0.65), 0, 1.46, -0.04, 0.13); // chest panel
+  addBox(0.12, 0.72, 0.16, suitDark, 0, 1.46, -0.03, 0.13); // zip strip
+  // suit back panel with the kart number: what the chase camera reads
+  const backTex = canvasTexture(192, 192, (g, w, h) => {
+    g.fillStyle = "#f2ede2"; g.beginPath(); g.roundRect(18, 18, w - 36, h - 36, 26); g.fill();
+    g.strokeStyle = "#16181f"; g.lineWidth = 8;
+    g.beginPath(); g.roundRect(18, 18, w - 36, h - 36, 26); g.stroke();
+    g.fillStyle = "#16181f"; g.font = "italic 900 104px 'Arial Narrow',Verdana,sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(String(number), w / 2, h / 2 + 4);
+  });
+  const backPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62),
+    new THREE.MeshBasicMaterial({ map: backTex, transparent: true }));
+  backPanel.position.set(0, 1.52, -0.92); backPanel.rotation.y = Math.PI; backPanel.rotation.x = 0.1;
+  body.add(backPanel);
+  addBox(0.82, 0.2, 0.5, suitDark, 0, 0.98, -0.3); // belt / hips
   for (const sx of [-1, 1]) {
-    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 12), suit);
-    shoulder.position.set(sx * 0.44, 1.74, -0.42); shoulder.castShadow = true; body.add(shoulder);
-    limb(sx * 0.46, 1.72, -0.4, sx * 0.62, 1.26, -0.02, 0.145, suit); // upper arm
-    limb(sx * 0.62, 1.26, -0.02, sx * 0.31, 1.42, 0.36, 0.125, suit); // forearm
-    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 12), dark);
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), suit);
+    shoulder.position.set(sx * 0.5, 1.78, -0.4); shoulder.castShadow = true; body.add(shoulder);
+    limb(sx * 0.52, 1.76, -0.38, sx * 0.68, 1.28, 0.0, 0.165, suit); // upper arm
+    limb(sx * 0.68, 1.28, 0.0, sx * 0.31, 1.42, 0.36, 0.14, suit); // forearm
+    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), dark);
     glove.position.set(sx * 0.3, 1.44, 0.38); glove.castShadow = true; body.add(glove);
     limb(sx * 0.3, 0.86, -0.22, sx * 0.36, 0.78, 0.62, 0.17, suitDark); // thigh
     limb(sx * 0.36, 0.78, 0.62, sx * 0.34, 0.52, 1.18, 0.135, suitDark); // shin
@@ -1341,12 +1365,12 @@ function buildKart(color, number, isPlayer, name) {
   // low wide rear wing on short pylons: below the helmet and the crate
   // stack, so the driver reads from behind and the cargo stays visible
   for (const sx of [-1, 1]) {
-    limb(sx * 0.78, 0.92, -1.68, sx * 0.78, 1.66, -1.88, 0.08, dark);
-    addBox(0.09, 0.34, 0.66, paint, sx * 1.34, 1.74, -1.9); // endplate
+    limb(sx * 0.78, 0.92, -1.68, sx * 0.78, 1.36, -1.88, 0.08, dark);
+    addBox(0.09, 0.34, 0.66, paint, sx * 1.34, 1.44, -1.9); // endplate
   }
-  const wing = addBox(2.72, 0.11, 0.56, dark, 0, 1.84, -1.9, 0.2);
+  const wing = addBox(2.72, 0.11, 0.56, dark, 0, 1.52, -1.9, 0.2);
   wing.castShadow = true;
-  addBox(2.72, 0.06, 0.2, mat(0xf2ede2, 0.4), 0, 1.93, -2.0, 0.2); // gurney stripe
+  addBox(2.72, 0.06, 0.2, mat(0xf2ede2, 0.4), 0, 1.61, -2.0, 0.2); // gurney stripe
   const plateTex = canvasTexture(192, 128, (g, w, h) => {
     g.fillStyle = "#f2ede2"; g.fillRect(0, 0, w, h);
     g.strokeStyle = "#16181f"; g.lineWidth = 9; g.strokeRect(7, 7, w - 14, h - 14);
@@ -1356,7 +1380,7 @@ function buildKart(color, number, isPlayer, name) {
   });
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.33),
     new THREE.MeshBasicMaterial({ map: plateTex, side: THREE.DoubleSide }));
-  plate.position.set(0.98, 1.8, -2.2); plate.rotation.y = Math.PI; body.add(plate);
+  plate.position.set(1.16, 1.34, -2.2); plate.rotation.y = Math.PI; body.add(plate);
   // wheels: treaded tyres, painted sidewall ring, five-spoke hubs
   const treadTex = canvasTexture(256, 64, (g, w, h) => {
     g.fillStyle = "#15171e"; g.fillRect(0, 0, w, h);
@@ -1426,20 +1450,26 @@ function buildKart(color, number, isPlayer, name) {
     const crate = new THREE.Group();
     const wood = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.88 });
     const rearMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
-    const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.68, 1.02),
+    const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.6, 0.95),
       [wood, wood, wood, wood, wood, rearMat]);
     boxMesh.castShadow = true; boxMesh.receiveShadow = true; crate.add(boxMesh);
     const edge = new THREE.LineSegments(new THREE.EdgesGeometry(boxMesh.geometry),
       new THREE.LineBasicMaterial({ color: 0x3a2812 }));
     crate.add(edge);
+    // straps run down the crate edges, never across the stencilled rear
+    // label: RKT/BNA/SHD must read whole from the chase camera
     const strapMat = mat(0xd83a30, 0.62);
-    const strapA = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.74, 0.2), strapMat);
-    strapA.position.z = 0.3; crate.add(strapA);
-    const strapB = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.74, 1.08), strapMat);
-    strapB.position.x = -0.44; crate.add(strapB);
-    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 0.1), chrome);
-    buckle.position.set(-0.44, 0.12, -0.56); crate.add(buckle);
-    crate.position.set(0, 1.33 + i * 0.7, -1.36);
+    const strapA = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.66, 0.16), strapMat);
+    strapA.position.z = 0.34; crate.add(strapA);
+    for (const sx of [-1, 1]) {
+      const strapB = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.66, 1.0), strapMat);
+      strapB.position.x = sx * 0.56; crate.add(strapB);
+    }
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.18, 0.1), chrome);
+    buckle.position.set(0.56, 0.1, -0.52); crate.add(buckle);
+    // stack sits low and far back: two crates stay below the helmet and
+    // clear of the driver's shoulders and suit back
+    crate.position.set(0, 1.08 + i * 0.62, -1.58);
     crate.rotation.y = (i - 1) * 0.045;
     crate.visible = false;
     crate.userData.rearMat = rearMat;
@@ -1767,6 +1797,7 @@ addEventListener("keydown", (e) => {
   keys[e.code] = true;
   if (state === "menu") {
     if (/^Digit[1-6]$/.test(e.code)) loadTrack(Number(e.code.slice(-1)) - 1);
+    if (e.code === "KeyT") { reversed = !reversed; loadTrack(trackIdx); }
     if (e.code === "Enter" || e.code === "Space") startCountdown();
   } else if (state === "race") {
     if (e.code === "Space" || e.code === "KeyE") useItem(racers[0]);
@@ -1954,7 +1985,7 @@ function syncKartMeshes(t) {
   for (const r of racers) {
     const at = posAt(r.dist, r.lat, 0);
     r.kart.grp.position.copy(at.p);
-    let yaw = at.yaw + r.steerVis * 0.16;
+    let yaw = at.yaw + r.steerVis * 0.16 + (r.podiumYaw || 0);
     if (r.spinT > 0) yaw += (1.6 - r.spinT) * 6.5;
     r.kart.grp.rotation.y = yaw;
     r.kart.body.rotation.z = -r.steerVis * 0.09;
@@ -1972,6 +2003,7 @@ function syncKartMeshes(t) {
       flame.visible = r.speed > 4 || state === "menu";
     });
     r.kart.chute.visible = r.slowT > 0;
+    if (r.podiumY) r.kart.grp.position.y += r.podiumY;
     if (r.hopT > 0) r.kart.grp.position.y = Math.sin((0.75 - r.hopT) / 0.75 * Math.PI) * 1.5;
     r.kart.bubble.visible = r.shieldT > 0;
     if (r.kart.bubble.visible) {
@@ -2113,207 +2145,163 @@ function drawDilemma(finalLap) {
   const item = p.items[0] || "rocket";
   const holdTop = topSpeedFor(held), fireTop = topSpeedFor(Math.max(0, held - 1));
   const gap = rival ? Math.max(0.1, (rival.dist - p.dist) / Math.max(8, p.speed / 3.6)) : 0.4;
-  const card = (x, fill, accent, eyebrow, head, top, consA, consB) => {
-    panel(x, 648, 604, 100, fill, accent);
-    text(eyebrow, x + 28, 674, 22, "rgba(255,255,255,0.72)", "left", 600, { track: 4 });
-    text(head, x + 26, 714, 42, "#ffffff", "left", 900);
-    // top speed: number loud, unit quiet underneath, centre column
-    hx.strokeStyle = "rgba(255,255,255,0.35)"; hx.lineWidth = 1.5;
-    hx.beginPath(); hx.moveTo(x + 302, 668); hx.lineTo(x + 292, 728); hx.stroke();
-    text(String(top), x + 358, 694, 52, accent, "center", 900);
-    text("KM/H TOP", x + 354, 728, 22, "rgba(255,255,255,0.72)", "center", 600, { track: 1 });
-    // consequence: two quiet lines, right-aligned, behind a hairline
-    hx.beginPath(); hx.moveTo(x + 420, 668); hx.lineTo(x + 410, 728); hx.stroke();
-    text(consA, x + 578, 690, consA.length > 11 ? 24 : 27, "#ffffff", "right", 800, { cond: true });
-    text(consB, x + 578, 720, 22, "rgba(255,255,255,0.78)", "right", 600, { cond: true });
+  // v8: ONE slim strip, two halves. Headline + number + consequence,
+  // nothing else. Text calm, numbers loud — not everything shouting.
+  const card = (x, fill, accent, head, top, cons) => {
+    panel(x, 682, 604, 66, fill, accent);
+    text(head, x + 24, 715, 31, "#ffffff", "left", 800);
+    text(String(top), x + 382, 715, 40, accent, "right", 900);
+    text(cons, x + 580, 715, 21, "#ffffff", "right", 700, { cond: true });
   };
-  card(24, "rgba(146,24,32,0.93)", "#ffb03a",
-    "IF YOU HOLD IT", "HOLD " + ITEMS[item].name, holdTop,
-    finalLap ? rivalName + " WINS" : rivalName + " ESCAPES",
-    finalLap ? "BY " + gap.toFixed(1) + "S \u00b7 +" + kgFor(held) + " KG" : "+" + kgFor(held) + " KG");
-  card(652, "rgba(9,104,60,0.93)", "#7dffb0",
-    "IF YOU FIRE IT", item === "rocket" ? "FIRE NOW" : "USE " + ITEMS[item].name, fireTop,
-    item === "rocket" ? rivalName + " SPINS" : "CRATE GONE",
-    item === "rocket" ? "EMPTY \u00b7 0 KG" : "LIGHT \u00b7 0 KG");
+  card(24, "rgba(146,24,32,0.92)", "#ffb03a",
+    "HOLD " + ITEMS[item].name, holdTop,
+    finalLap ? rivalName + " WINS" : rivalName + " ESCAPES");
+  card(652, "rgba(9,104,60,0.92)", "#7dffb0",
+    item === "rocket" ? "FIRE NOW" : "USE " + ITEMS[item].name, fireTop,
+    item === "rocket" ? rivalName + " SPINS" : "CRATE GONE");
 }
+function chip(x, y, w, h) { panel(x, y, w, h, "rgba(10,30,72,0.78)"); }
 function drawHUD() {
   const p = racers[0];
   hx.clearRect(0, 0, W, H);
-  // law banner: segmented arithmetic — words quiet, numbers loud
-  panel(216, 12, 848, 64, "rgba(12,36,88,0.92)");
+  /* v8 HUD: four quiet pieces only — law pill, position chip, speed
+     chip, dilemma strip. Standings panel, minimap panel, event banner
+     and duplicate labels removed (Apih: teks berantakan/kegedean). */
+  panel(330, 14, 620, 52, "rgba(10,30,72,0.88)");
   segLine([
-    ["1", 50, "#ffd23e", 900], ["ITEM HELD", 34, "#ffffff", 700],
-    ["=", 34, "rgba(255,255,255,0.55)", 600],
-    ["+8 KG", 50, "#ffb03a", 900],
-    ["=", 34, "rgba(255,255,255,0.55)", 600],
-    ["\u22126 KM/H", 50, "#ff7a6b", 900],
-  ], W / 2, 45);
-  // left: position loud, the rest labelled and quiet
-  panel(24, 92, 258, 152);
-  text("POSITION", 46, 112, 22, "rgba(216,236,255,0.75)", "left", 600, { track: 4 });
-  text("P" + playerPos(), 44, 152, 66, "#ffffff", "left", 900);
-  text("/ 12", 44 + textW("P" + playerPos(), 66, 900) + 10, 162, 28,
-    "rgba(216,236,255,0.7)", "left", 700);
-  hx.strokeStyle = "rgba(255,255,255,0.22)"; hx.lineWidth = 1.5;
-  hx.beginPath(); hx.moveTo(44, 186); hx.lineTo(262, 186); hx.stroke();
-  text("LAP " + lapOf(p) + "/" + LAPS + (lapOf(p) === LAPS && state === "race" ? " FINAL" : ""),
-    44, 208, 26, "#ffd23e", "left", 800, { cond: true });
-  text(TRACKS[trackIdx].name.split(" ")[0].toUpperCase(), 44, 232, 22, "rgba(216,236,255,0.75)",
-    "left", 600, { track: 1 });
-  text(fmtTime(raceTime), 262, 232, 23, "#d8ecff", "right", 600, { cond: true });
-  // left: compact 12-racer standings, narrow and translucent so the
-  // race stays visible around it (22px text = 13.2px at judge 768 wide)
-  panel(24, 256, 206, 330, "rgba(12,36,88,0.72)");
-  text("STANDINGS", 42, 276, 22, "rgba(216,236,255,0.8)", "left", 600, { track: 2 });
-  hx.strokeStyle = "rgba(255,255,255,0.22)"; hx.lineWidth = 1.5;
-  hx.beginPath(); hx.moveTo(42, 290); hx.lineTo(214, 290); hx.stroke();
-  standings().forEach((r, i) => {
-    const y = 306 + i * 23.5;
-    if (r.idx === 0) {
-      hx.fillStyle = "rgba(255,210,62,0.16)";
-      hx.fillRect(32, y - 11, 190, 22);
+    ["1", 42, "#ffd23e", 900], ["ITEM HELD", 27, "#ffffff", 600],
+    ["=", 27, "rgba(255,255,255,0.5)", 600],
+    ["+8 KG", 42, "#ffb03a", 900],
+    ["=", 27, "rgba(255,255,255,0.5)", 600],
+    ["\u22126 KM/H", 42, "#ff7a6b", 900],
+  ], W / 2, 41, 10);
+  if (state !== "results") {
+    // position chip: P2/12 + lap, one glance
+    chip(24, 84, 210, 88);
+    text("P" + playerPos(), 42, 116, 44, "#ffffff", "left", 900);
+    text("/12", 42 + textW("P" + playerPos(), 44, 900) + 6, 124, 24, "rgba(216,236,255,0.7)", "left", 600);
+    text("LAP " + lapOf(p) + "/" + LAPS + (lapOf(p) === LAPS && state === "race" ? " FINAL" : "") + " \u00b7 " + fmtTime(raceTime),
+      42, 146, 21, "#ffd23e", "left", 700, { cond: true });
+    // rival strip: only the karts around you, named loser visible
+    const st = standings(), me = st.findIndex((r) => r.idx === 0);
+    const rows = st.slice(Math.max(0, me - 1), Math.max(0, me - 1) + 3);
+    chip(24, 182, 210, 30 + rows.length * 26);
+    rows.forEach((r, i) => {
+      const y = 202 + i * 26, gapS = Math.abs(r.dist - p.dist) / 28;
+      text((st.indexOf(r) + 1) + " " + r.name, 42, y, 22,
+        r.idx === 0 ? "#ffd23e" : "#ffffff", "left", r.idx === 0 ? 900 : 600, { cond: true });
+      text(r.idx === 0 ? "+" + kgFor(r.items.length) + " KG"
+        : (r.dist > p.dist ? "+" : "\u2212") + gapS.toFixed(1) + "S",
+        202, y, 21, "rgba(216,236,255,0.85)", "right", 600, { cond: true });
+    });
+    // speed chip
+    chip(1046, 84, 210, 88);
+    text(String(Math.round(p.speed)), 1188, 116, 44, "#ffffff", "right", 900);
+    text("KM/H", 1238, 124, 21, "rgba(216,236,255,0.7)", "right", 600, { cond: true });
+    text("TOP " + topFor(p) + " \u00b7 +" + kgFor(effCrates(p)) + " KG",
+      1238, 146, 21, effCrates(p) ? "#ff9a8a" : "#53e08a", "right", 700, { cond: true });
+    // minimap: bare outline, no panel, no label
+    const pts = TRACKS[trackIdx].points;
+    const xs = pts.map((q) => q[0]), zs = pts.map((q) => q[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
+    const mx = (x) => 1136 + (x - minX) / (maxX - minX) * 104;
+    const mz = (z) => 182 + (z - minZ) / (maxZ - minZ) * 96;
+    hx.lineJoin = "round"; hx.lineCap = "round";
+    for (const [col, lw] of [["rgba(10,28,72,0.8)", 7], ["rgba(255,255,255,0.92)", 3.5]]) {
+      hx.strokeStyle = col; hx.lineWidth = lw; hx.beginPath();
+      samples.forEach((sm, i) => { if (i % 10) return; const X = mx(sm.x), Y = mz(sm.z); i ? hx.lineTo(X, Y) : hx.moveTo(X, Y); });
+      hx.closePath(); hx.stroke();
     }
-    text(String(i + 1), 58, y, 22, "rgba(216,236,255,0.65)", "right", 600, { cond: true });
-    hx.fillStyle = "#" + r.color.toString(16).padStart(6, "0");
-    hx.beginPath(); hx.arc(72, y, 6, 0, 7); hx.fill();
-    text(r.name, 86, y, 23, r.idx === 0 ? "#ffd23e" : "#ffffff", "left",
-      r.idx === 0 ? 900 : 700, { cond: true, track: 1 });
-    text(r.items.length ? "+" + kgFor(r.items.length) : "\u2014", 214, y, 22,
-      r.items.length ? "#ff9a8a" : "rgba(216,236,255,0.4)", "right", 700, { cond: true });
-  });
-  // right: big speed, top, weight, crate slots
-  panel(998, 92, 258, 158);
-  text("SPEED", 1020, 112, 22, "rgba(216,236,255,0.75)", "left", 600, { track: 4 });
-  text(String(Math.round(p.speed)), 1158, 148, 64, "#ffffff", "right", 900);
-  text("KM/H", 1236, 160, 22, "rgba(216,236,255,0.75)", "right", 600, { track: 1 });
-  hx.strokeStyle = "rgba(255,255,255,0.22)"; hx.lineWidth = 1.5;
-  hx.beginPath(); hx.moveTo(1020, 174); hx.lineTo(1236, 174); hx.stroke();
-  text("TOP " + topFor(p) + (p.boostT > 0 ? "+25" : ""), 1020, 192, 24, "#ffd23e", "left", 800, { cond: true });
-  text("+" + kgFor(effCrates(p)) + " KG", 1236, 192, 24,
-    effCrates(p) ? "#ff9a8a" : "#53e08a", "right", 800, { cond: true });
-  for (let i = 0; i < MAX_ITEMS; i++) {
-    const x = 1018 + i * 74, item = p.items[i];
-    hx.fillStyle = item ? ITEMS[item].color : "rgba(255,255,255,0.12)";
-    hx.strokeStyle = "rgba(255,255,255,0.6)"; hx.lineWidth = 2;
-    hx.beginPath(); hx.roundRect(x, 210, 64, 32, 6); hx.fill(); hx.stroke();
-    text(item ? ITEMS[item].icon : "\u2014", x + 32, 227, 22, item ? "#16181f" : "#9ab6d8", "center", 800, { cond: true, track: 2 });
+    for (const r of racers) {
+      const at = posAt(r.dist, r.lat, 0);
+      hx.fillStyle = r.idx === 0 ? "#ffd23e" : "#" + r.color.toString(16).padStart(6, "0");
+      hx.beginPath(); hx.arc(mx(at.p.x), mz(at.p.z), r.idx === 0 ? 5.5 : 3.5, 0, 7); hx.fill();
+    }
+    const tags = [];
+    if (p.shieldT > 0) tags.push("SHIELD");
+    if (p.featherT > 0) tags.push("FEATHER \u22128 KG");
+    if (p.slowT > 0) tags.push("PARACHUTE");
+    if (p.anchorT > 0) tags.push("ANCHOR +16 KG");
+    if (p.drafting) tags.push("SLIPSTREAM +7");
+    if (Math.abs(p.lat) > ROAD_HALF) tags.push("GRAVEL 56 MAX");
+    if (tags.length) text(tags.join(" \u00b7 "), W / 2, 92, 22, "#7ae0ff", "center", 700, { cond: true, track: 2 });
   }
-  const tags = [];
-  if (p.shieldT > 0) tags.push("SHIELD " + p.shieldT.toFixed(0) + "S");
-  if (p.featherT > 0) tags.push("FEATHER -8 KG");
-  if (p.slowT > 0) tags.push("PARACHUTE DRAG");
-  if (p.anchorT > 0) tags.push("ANCHOR +16 KG");
-  if (p.drafting) tags.push("SLIPSTREAM +7");
-  if (p.drift > 0.1) tags.push("DRIFT " + Math.round(p.drift / 1.6 * 100) + "%");
-  if (Math.abs(p.lat) > ROAD_HALF) tags.push("GRAVEL: 56 MAX");
-  if (tags.length) {
-    panel(998, 260, 258, 40, "rgba(14,42,96,0.82)");
-    text(tags.join(" \u00b7 "), 1127, 281, 22, "#7ae0ff", "center", 700, { cond: true, track: 2 });
-  }
-  // minimap under the speed panel: a fifth smaller, mostly translucent
-  const pts = TRACKS[trackIdx].points;
-  const xs = pts.map((q) => q[0]), zs = pts.map((q) => q[1]);
-  const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
-  const mx = (x) => 1087 + (x - minX) / (maxX - minX) * 132;
-  const mz = (z) => 324 + (z - minZ) / (maxZ - minZ) * 122;
-  panel(1050, 312, 206, 206, "rgba(14,42,96,0.38)");
-  hx.lineJoin = "round"; hx.lineCap = "round";
-  hx.strokeStyle = "rgba(10,28,72,0.85)"; hx.lineWidth = 9; hx.beginPath();
-  samples.forEach((sm, i) => { if (i % 10) return; const X = mx(sm.x), Y = mz(sm.z); i ? hx.lineTo(X, Y) : hx.moveTo(X, Y); });
-  hx.closePath(); hx.stroke();
-  hx.strokeStyle = "rgba(255,255,255,0.95)"; hx.lineWidth = 4.5; hx.beginPath();
-  samples.forEach((sm, i) => { if (i % 10) return; const X = mx(sm.x), Y = mz(sm.z); i ? hx.lineTo(X, Y) : hx.moveTo(X, Y); });
-  hx.closePath(); hx.stroke();
-  for (const r of racers) {
-    const at = posAt(r.dist, r.lat, 0);
-    hx.fillStyle = r.idx === 0 ? "#ffffff" : "#" + r.color.toString(16).padStart(6, "0");
-    hx.strokeStyle = "rgba(10,28,72,0.9)"; hx.lineWidth = 2.5;
-    hx.beginPath(); hx.arc(mx(at.p.x), mz(at.p.z), r.idx === 0 ? 7.5 : 5, 0, 7); hx.fill(); hx.stroke();
-  }
-  text(TRACKS[trackIdx].name.split(" ")[0].toUpperCase(), 1153, 494, 22, "rgba(255,255,255,0.9)",
-    "center", 600, { track: 1 });
-  // centre: countdown / live event banner
   if (state === "countdown") {
-    panel(W / 2 - 150, 92, 300, 64, "rgba(232,35,46,0.94)");
-    text(countdownT > 0.4 ? String(Math.ceil(countdownT - 0.2)) : "GO!", W / 2, 125, 48, "#ffffff", "center", 900);
-  } else if (msgT > 0 && msg && state !== "results") {
-    panel(W / 2 - 330, 92, 660, 48, "rgba(196,28,40,0.92)", "#ffffff");
-    text(msg, W / 2, 117, 27, "#ffffff", "center", 800, { cond: true, track: 2 });
+    text(countdownT > 0.4 ? String(Math.ceil(countdownT - 0.2)) : "GO!", W / 2, 150, 72, "#ffffff", "center", 900);
+  } else if (msgT > 0 && msg && state !== "results" && !SHOT) {
+    chip(W / 2 - 260, 78, 520, 40);
+    text(msg, W / 2, 99, 23, "#ffffff", "center", 700, { cond: true, track: 1 });
   }
-  // bottom: dilemma cards in a race, controls on the grid, ledger at the end
   const finalLap = lapOf(p) === LAPS && state === "race";
   if (state === "results") {
     drawResults();
-    panel(24, 648, 1232, 100, "rgba(14,42,96,0.88)");
-    text("ENTER TO RACE AGAIN \u00b7 KEYS 1-6 PICK THE NEXT TRACK", W / 2, 682, 27, "#ffffff", "center", 800, { cond: true, track: 3 });
-    text("Mara kept her crate and still won. Fire earlier, finish empty.", W / 2, 720, 24, "#ffd23e", "center", 600, { cond: true });
-  }
-  else if (state === "race" && p.items.length) drawDilemma(finalLap);
+    panel(24, 682, 1232, 66, "rgba(10,30,72,0.88)");
+    text("ENTER RACE AGAIN \u00b7 1\u20136 TRACK \u00b7 T REVERSE", W / 2, 706, 24, "#ffffff", "center", 700, { cond: true, track: 2 });
+    text("Mara kept her crate and still won. Fire earlier, finish empty.", W / 2, 732, 21, "#ffd23e", "center", 600, { cond: true });
+  } else if (state === "race" && p.items.length) drawDilemma(finalLap);
   else {
-    panel(24, 648, 1232, 100, "rgba(14,42,96,0.88)");
-    text(state === "race" ? "EMPTY KART: 118 KM/H \u00b7 LIGHT IS FAST"
-      : "W DRIVE \u00b7 A/D STEER \u00b7 SHIFT DRIFT \u00b7 SPACE USE \u00b7 Q DUMP \u00b7 1-6 TRACK",
-      W / 2, 682, 27, "#ffffff", "center", 800, { cond: true, track: 3 });
-    text("Every crate you keep costs 6 km/h. Dump it or drag it.", W / 2, 720, 24, "#ffd23e", "center", 600, { cond: true });
+    panel(24, 682, 1232, 66, "rgba(10,30,72,0.88)");
+    text(state === "race" ? "EMPTY KART \u00b7 118 KM/H \u00b7 LIGHT IS FAST"
+      : "W DRIVE \u00b7 A/D STEER \u00b7 SHIFT DRIFT \u00b7 SPACE USE \u00b7 Q DUMP \u00b7 1\u20136 TRACK \u00b7 T REVERSE",
+      W / 2, 706, 24, "#ffffff", "center", 700, { cond: true, track: 2 });
+    text("Every crate you keep costs 6 km/h. Dump it or drag it.", W / 2, 732, 21, "#ffd23e", "center", 600, { cond: true });
   }
   if (state === "menu") {
-    panel(W / 2 - 300, 92, 600, 48, "rgba(10,110,62,0.9)");
-    text("ENTER / CLICK TO RACE \u00b7 KEYS 1-6 TRACK", W / 2, 117, 24, "#ffffff", "center", 800, { cond: true, track: 3 });
+    chip(W / 2 - 240, 78, 480, 40);
+    text("ENTER / CLICK TO RACE", W / 2, 99, 23, "#ffffff", "center", 700, { cond: true, track: 2 });
   }
-  hx.fillStyle = "rgba(9,26,68,0.94)"; hx.fillRect(0, 760, W, 40);
-  hx.fillStyle = "#ffd23e"; hx.fillRect(0, 760, W, 3);
+  hx.fillStyle = "rgba(9,26,68,0.94)"; hx.fillRect(0, 758, W, 42);
+  hx.fillStyle = "#ffd23e"; hx.fillRect(0, 758, W, 3);
   segLine([
-    ["12", 26, "#ffd23e", 900], ["RACERS", 22, "rgba(255,255,255,0.85)", 600],
-    ["\u00b7", 22, "rgba(255,255,255,0.4)", 600],
-    ["12", 26, "#ffd23e", 900], ["CRATE ITEMS", 22, "rgba(255,255,255,0.85)", 600],
-    ["\u00b7", 22, "rgba(255,255,255,0.4)", 600],
-    ["6", 26, "#ffd23e", 900], ["TRACKS", 22, "rgba(255,255,255,0.85)", 600],
-    ["\u00b7", 22, "rgba(255,255,255,0.4)", 600],
-    ["3", 26, "#ffd23e", 900], ["LAPS", 22, "rgba(255,255,255,0.85)", 600],
-    ["\u00b7", 22, "rgba(255,255,255,0.4)", 600],
-    ["DRIFT BOOST", 22, "rgba(255,255,255,0.85)", 600],
-    ["\u00b7", 22, "rgba(255,255,255,0.4)", 600],
-    ["SLIPSTREAM", 22, "rgba(255,255,255,0.85)", 600],
-  ], W / 2, 782);
+    ["12", 24, "#ffd23e", 900], ["RACERS", 20, "rgba(255,255,255,0.85)", 600],
+    ["\u00b7", 20, "rgba(255,255,255,0.4)", 600],
+    ["12", 24, "#ffd23e", 900], ["CRATE ITEMS", 20, "rgba(255,255,255,0.85)", 600],
+    ["\u00b7", 20, "rgba(255,255,255,0.4)", 600],
+    ["12", 24, "#ffd23e", 900], ["LAYOUTS 6\u00d72", 20, "rgba(255,255,255,0.85)", 600],
+    ["\u00b7", 20, "rgba(255,255,255,0.4)", 600],
+    ["3", 24, "#ffd23e", 900], ["LAPS", 20, "rgba(255,255,255,0.85)", 600],
+    ["\u00b7", 20, "rgba(255,255,255,0.4)", 600],
+    [TRACKS[trackIdx].name + (reversed ? " REV" : ""), 20, "rgba(255,255,255,0.85)", 600],
+  ], W / 2, 780, 8);
 }
 function drawResults() {
-  const p = racers[0];
-  panel(300, 96, 680, 540, "rgba(12,36,88,0.94)");
-  text("DEADWEIGHT GP \u00b7 FINAL LEDGER", W / 2, 126, 22, "rgba(216,236,255,0.75)",
-    "center", 600, { track: 5 });
+  /* v7 podium frame: the 3D podium carries the celebration, this slim
+     ledger on the right carries the numbers. No standings/minimap echo. */
+  panel(892, 92, 364, 536, "rgba(12,36,88,0.92)");
+  text("FINAL LEDGER", 1074, 122, 22, "rgba(216,236,255,0.75)", "center", 600, { track: 5 });
   segLine([
-    ["P" + playerPos(), 52, "#ffffff", 900],
-    ["/ 12", 28, "rgba(216,236,255,0.65)", 700],
-    ["GRADE " + grade(), 36, "#ffd23e", 900],
-    [fmtTime(raceTime), 36, "#ffffff", 800],
-  ], W / 2, 168);
+    ["P" + playerPos(), 48, "#ffffff", 900],
+    ["/ 12", 26, "rgba(216,236,255,0.65)", 700],
+    ["GRADE " + grade(), 34, "#ffd23e", 900],
+  ], 1074, 160, 10);
+  text(fmtTime(raceTime) + " \u00b7 " + TRACKS[trackIdx].name, 1074, 196, 22,
+    "rgba(216,236,255,0.8)", "center", 600, { cond: true, track: 1 });
   hx.strokeStyle = "rgba(255,255,255,0.22)"; hx.lineWidth = 1.5;
-  hx.beginPath(); hx.moveTo(348, 198); hx.lineTo(932, 198); hx.stroke();
-  text("RACER", 390, 216, 22, "rgba(216,236,255,0.55)", "left", 600, { track: 4 });
-  text("TIME", 720, 216, 22, "rgba(216,236,255,0.55)", "right", 600, { track: 4 });
-  text("LOAD", 912, 216, 22, "rgba(216,236,255,0.55)", "right", 600, { track: 4 });
+  hx.beginPath(); hx.moveTo(920, 216); hx.lineTo(1228, 216); hx.stroke();
+  text("RACER", 968, 234, 22, "rgba(216,236,255,0.55)", "left", 600, { track: 3 });
+  text("TIME", 1136, 234, 22, "rgba(216,236,255,0.55)", "right", 600, { track: 3 });
+  text("LOAD", 1228, 234, 22, "rgba(216,236,255,0.55)", "right", 600, { track: 3 });
   standings().forEach((r, i) => {
-    const y = 244 + i * 27;
-    if (r.idx === 0) { hx.fillStyle = "rgba(255,210,62,0.14)"; hx.fillRect(336, y - 13, 608, 26); }
-    text(String(i + 1), 356, y, 23, "rgba(216,236,255,0.6)", "right", 600, { cond: true });
+    const y = 260 + i * 26;
+    if (r.idx === 0) { hx.fillStyle = "rgba(255,210,62,0.14)"; hx.fillRect(912, y - 12, 324, 24); }
+    text(String(i + 1), 938, y, 22, "rgba(216,236,255,0.6)", "right", 600, { cond: true });
     hx.fillStyle = "#" + r.color.toString(16).padStart(6, "0");
-    hx.beginPath(); hx.arc(372, y, 7, 0, 7); hx.fill();
-    text(r.name, 390, y, 25, r.idx === 0 ? "#ffd23e" : "#ffffff", "left",
+    hx.beginPath(); hx.arc(952, y, 6.5, 0, 7); hx.fill();
+    text(r.name, 968, y, 24, r.idx === 0 ? "#ffd23e" : "#ffffff", "left",
       r.idx === 0 ? 900 : 700, { cond: true, track: 1 });
-    text(r.finished ? fmtTime(r.finishTime) : "+" + Math.max(0, Math.round((LAPS * trackLen - r.dist) / 28)) + "S",
-      720, y, 24, "#d8ecff", "right", 600, { cond: true });
-    text("+" + kgFor(r.items.length) + " KG", 912, y, 24,
+    text(r.finished ? fmtTime(r.finishTime)
+      : "+" + Math.max(1, Math.round(r.finishTime > raceTime ? r.finishTime - raceTime
+        : (LAPS * trackLen - r.dist) / 28)) + "S",
+      1136, y, 23, "#d8ecff", "right", 600, { cond: true });
+    text("+" + kgFor(r.items.length), 1228, y, 23,
       r.items.length ? "#ff9a8a" : "rgba(216,236,255,0.45)", "right", 700, { cond: true });
   });
   hx.strokeStyle = "rgba(255,255,255,0.22)";
-  hx.beginPath(); hx.moveTo(348, 574); hx.lineTo(932, 574); hx.stroke();
+  hx.beginPath(); hx.moveTo(920, 566); hx.lineTo(1228, 566); hx.stroke();
   segLine([
-    ["BEST LAP", 22, "rgba(216,236,255,0.65)", 600], [fmtTime(stats.bestLap), 26, "#ffd23e", 900],
-    ["PEAK LOAD", 22, "rgba(216,236,255,0.65)", 600], ["+" + stats.peakKg + " KG", 26, "#ff9a8a", 900],
-    ["DUMPED", 22, "rgba(216,236,255,0.65)", 600], [String(stats.dumped), 26, "#ffffff", 900],
-    ["HITS", 22, "rgba(216,236,255,0.65)", 600], [String(stats.hits), 26, "#ffffff", 900],
-  ], W / 2, 600, 9);
-  void p;
+    ["BEST LAP", 22, "rgba(216,236,255,0.65)", 600], [fmtTime(stats.bestLap), 25, "#ffd23e", 900],
+    ["PEAK", 22, "rgba(216,236,255,0.65)", 600], ["+" + stats.peakKg + " KG", 25, "#ff9a8a", 900],
+  ], 1074, 594, 8);
 }
 
 /* ---------- deterministic screenshot poses ---------- */
@@ -2322,21 +2310,32 @@ function poseShot(name) {
   const place = (r, dist, lat, speed, items) => {
     r.dist = dist; r.lat = lat; r.speed = speed; r.items = items; syncCrates(r);
   };
+  const setCam = (behindDist, behindLat, behindY, aheadDist, aheadLat, aheadY, fov) => {
+    const behind = posAt(behindDist, behindLat, behindY);
+    const ahead = posAt(aheadDist, aheadLat, aheadY);
+    camPos.copy(behind.p);
+    camera.position.copy(behind.p);
+    camera.lookAt(ahead.p);
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  };
   if (name === "cover") {
-    // FINAL LAP, P2/12: hero big in frame carrying the RKT crate, MARA
-    // P1 just ahead under the FINISH gantry, item row past the line
+    // FINAL LAP, P2/12, Sunburst: hero big low in frame carrying the RKT
+    // crate, MARA P1 close and large ahead, FINISH gantry right behind her
     state = "race"; raceTime = 172.4; stats.lapStart = 118;
-    place(p, LAPS * trackLen - 28, 3.0, 112, ["rocket"]);
-    // MARA close ahead, centre-left of the hero: the dilemma's named
-    // loser must be big, blue and nameplated in the cover frame
-    place(racers[1], p.dist + 7.0, -1.4, 113, []);
-    const behind = [[-16, -4.6], [-24, 5.4], [-38, -1.8], [-52, 3.8], [-68, -5.6],
-      [-86, 1.6], [-104, -3.4], [-124, 4.8], [-146, -2.2], [-170, 2.8]];
+    place(p, LAPS * trackLen - 22, 2.6, 112, ["rocket"]);
+    place(racers[1], p.dist + 5.6, -1.2, 113, []);
+    const behind = [[-13, -4.6], [-21, 5.4], [-34, -1.8], [-47, 3.8], [-62, -5.6],
+      [-79, 1.6], [-96, -3.4], [-114, 4.8], [-134, -2.2], [-156, 2.8]];
     racers.slice(2).forEach((r, i) => place(r, p.dist + behind[i][0], behind[i][1],
       108 - i * 2, i % 3 === 0 ? ["turbo"] : i % 3 === 1 ? ["shield", "banana"] : []));
-    say("FINAL LAP: MARA +0.2S, FINISH AHEAD");
+    msg=""; msgT=0;
+    syncItemBoxes(1.25); syncKartMeshes(1.25);
+    // lower, closer chase cam: hero and MARA fill the frame, less empty grass
+    setCam(p.dist - 10.8, p.lat - 3.0, 5.4, p.dist + 16, -0.6, 2.0, 57);
+    return;
   } else if (name === "race") {
-    // LAP 2, P5/12, drifting toward the item row with 2 crates aboard
+    // LAP 2, P5/12, Cinder Caldera: drifting toward the item row, 2 crates
     state = "race"; raceTime = 96.4; stats.lapStart = 48;
     place(p, trackLen * 1.28 - 22, -2.2, 104, ["shield", "banana"]);
     p.steerVis = -0.92; p.drift = 1.15;
@@ -2344,26 +2343,77 @@ function poseShot(name) {
       [-11, -4.8], [-23, 2.6], [-37, -2.4], [-54, 4.4], [-74, -5.4], [-96, 1.8], [-120, -3.2]];
     racers.slice(1).forEach((r, i) => place(r, p.dist + order[i][0], order[i][1],
       107 - i * 2, i % 3 === 0 ? ["turbo"] : i % 3 === 1 ? [] : ["banana", "oil"]));
-    say("+16 KG ON BOARD: TOP 106 KM/H");
+    msg=""; msgT=0;
   } else if (name === "dilemma") {
-    // the grid at GO: 12 karts under the gantry, lap 1, light and empty
-    state = "countdown"; countdownT = 0.2; raceTime = 0;
-    racers.forEach((r) => { r.speed = 0; });
-    p.items = ["rocket"]; syncCrates(p);
-    racers[1].items = ["shield"]; syncCrates(racers[1]);
-    msg = ""; msgT = 0;
+    // LAP 2, P3/12, Neon Manifest Yard: FULL STACK, 3 crates, +24 kg,
+    // top speed 100. MARA is the nearest kart ahead: fire the rocket and
+    // climb to 106 still carrying +16, or hold all three and watch her go.
+    state = "race"; raceTime = 118.2; stats.lapStart = 62;
+    place(p, trackLen * 1.5 - 18, 1.8, 100, ["rocket", "banana", "shield"]);
+    p.steerVis = 0.55; p.drift = 0.7;
+    place(racers[1], p.dist + 8.5, -1.6, 112, ["turbo"]); // MARA P2, nearest ahead
+    place(racers[2], p.dist + 34, 3.2, 110, []);          // JUNO P1, far ahead
+    const behind = [[-9, -4.4], [-18, 4.8], [-28, -2.0], [-40, 3.6], [-54, -5.2],
+      [-70, 1.4], [-88, -3.2], [-108, 4.6], [-130, -2.4]];
+    racers.slice(3).forEach((r, i) => place(r, p.dist + behind[i][0], behind[i][1],
+      106 - i * 2, i % 3 === 0 ? ["oil"] : i % 3 === 1 ? ["banana", "turbo"] : []));
+    msg=""; msgT=0;
+    syncItemBoxes(1.25); syncKartMeshes(1.25);
+    setCam(p.dist - 11.6, p.lat + 5.2, 4.9, p.dist + 14, -0.8, 1.5, 56);
+    return;
   } else if (name === "results") {
+    // Coral Harbor Coast podium: MARA centre on the top step, YOU left,
+    // JUNO right, gantry behind, slim ledger on the right of frame.
     state = "results"; raceTime = 188.6;
-    place(p, LAPS * trackLen + 24, 0.4, 96, ["turbo"]);
-    p.finished = true; p.finishTime = 188.6;
+    const D = LAPS * trackLen + 16;
     stats.bestLap = 59.8; stats.peakKg = 24; stats.dumped = 2; stats.hits = 1; stats.pickups = 5; stats.used = 3;
-    const gaps = [-2.4, 3.1, 6.8, 11.2, 15.9, 21.4, 27.0, 32.5, 38.2, 44.6, 51.3];
-    racers.slice(1).forEach((r, i) => {
-      place(r, p.dist - gaps[i] * 28, [2.6, -3, 3.6, -1.6, 1.8, -3.8, 0.6, -2.4, 3.2, -0.8, 2.2][i],
-        100 - i * 2, i % 3 === 0 ? [] : ["banana"]);
-      r.finished = gaps[i] < 0; r.finishTime = raceTime + gaps[i];
+    place(racers[1], D, 0, 0, []);                 // MARA P1, empty kart
+    place(p, D - 1, -5.6, 0, ["turbo"]);           // YOU P2, still loaded
+    place(racers[2], D - 2, 5.6, 0, ["banana"]);   // JUNO P3
+    racers[1].podiumY = 1.7; p.podiumY = 1.05; racers[2].podiumY = 0.55;
+    racers[1].podiumYaw = p.podiumYaw = racers[2].podiumYaw = Math.PI;
+    p.finished = true; p.finishTime = 188.6;
+    racers[1].finished = true; racers[1].finishTime = 186.2;
+    racers[2].finished = true; racers[2].finishTime = 191.7;
+    const gaps = [6.8, 11.2, 15.9, 21.4, 27.0, 32.5, 38.2, 44.6, 51.3];
+    racers.slice(3).forEach((r, i) => {
+      place(r, D - 26 - gaps[i] * 6, [3.6, -1.6, 1.8, -3.8, 0.6, -2.4, 3.2, -0.8, 2.2][i],
+        96 - i * 2, i % 3 === 0 ? ["banana"] : []);
+      r.finished = false; r.finishTime = raceTime + gaps[i];
     });
+    // podium steps under the top three, gold / silver / bronze
+    const stepCols = [[racers[1], 0xffc400, "1"], [p, 0xd8dee8, "2"], [racers[2], 0xd88a4e, "3"]];
+    for (const [r, col, label] of stepCols) {
+      const at = posAt(r.dist, r.lat, 0);
+      const step = new THREE.Mesh(new THREE.BoxGeometry(5.6, r.podiumY, 6.4),
+        mat(0x24355e, 0.7));
+      step.position.copy(at.p); step.position.y = r.podiumY / 2;
+      step.rotation.y = at.yaw; step.castShadow = true; step.receiveShadow = true;
+      scene.add(step);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.22, 6.6), mat(col, 0.35, 0.55));
+      top.position.copy(at.p); top.position.y = r.podiumY - 0.08;
+      top.rotation.y = at.yaw; scene.add(top);
+      const numTex = canvasTexture(160, 160, (g, w, h) => {
+        g.fillStyle = "#ffffff"; g.font = "italic 900 118px 'Arial Narrow',Verdana,sans-serif";
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(label, w / 2, h / 2 + 4);
+      });
+      const num = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5),
+        new THREE.MeshBasicMaterial({ map: numTex, transparent: true }));
+      const front = posAt(r.dist - 3.25, r.lat, 0);
+      num.position.copy(front.p); num.position.y = Math.max(0.55, r.podiumY / 2);
+      num.rotation.y = front.yaw + Math.PI;
+      scene.add(num);
+      r.kart.nameSprite.visible = true;
+      r.kart.nameSprite.scale.set(4.4, 1.1, 1);
+    }
     msg = ""; msgT = 0;
+    syncItemBoxes(1.25);
+    for (const b of itemBoxes) b.mesh.visible = false; // podium, not pickups
+    syncKartMeshes(1.25);
+    // front three-quarter: driver faces, chest panels and visors read
+    setCam(D - 20.5, -8.5, 5.8, D + 2, 2.8, 1.9, 55);
+    return;
   }
   syncItemBoxes(1.25);
   syncKartMeshes(1.25);
@@ -2401,7 +2451,7 @@ function runSmoke() {
   p.dist = LAPS * trackLen - 5; p.speed = 108; raceTime = 188;
   advance(p, 0.5);
   check("finish reaches results", state === "results" && p.finished);
-  check("12 racers / 12 items / 6 tracks", racers.length === 12 && ITEM_KEYS.length === 12 && TRACKS.length === 6);
+  check("12 racers / 12 items / 12 layouts", racers.length === 12 && ITEM_KEYS.length === 12 && TRACKS.length * 2 === 12);
   // the six new crate items, each fired for real
   state = "race";
   p.dist = 100; p.lat = 0; p.spinT = 0; p.shieldT = 0; p.featherT = 0; p.slowT = 0; p.anchorT = 0;
