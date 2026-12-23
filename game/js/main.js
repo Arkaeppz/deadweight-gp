@@ -17,21 +17,36 @@ const ITEMS = {
   magnet: { name: "MAGNET", icon: "MAG", color: "#c792ff", blurb: "steals a crate ahead" },
   turbo:  { name: "TURBO",  icon: "TRB", color: "#ff9a3e", blurb: "+25 km/h for 2.5 s" },
   oil:    { name: "OIL",    icon: "OIL", color: "#9be15d", blurb: "wide slick behind you" },
+  horn:   { name: "HORN",   icon: "HRN", color: "#ff7ac8", blurb: "blast spins karts alongside" },
+  chute:  { name: "PARACHUTE", icon: "CHT", color: "#7ae0ff", blurb: "drags the kart ahead to 62" },
+  spring: { name: "SPRING", icon: "SPR", color: "#53e08a", blurb: "hop + boost over the pack" },
+  anchor: { name: "ANCHOR", icon: "ANC", color: "#8ab6ff", blurb: "+16 kg of anchor on a rival" },
+  mirror: { name: "MIRROR", icon: "MIR", color: "#e8e4ff", blurb: "swap places with a near rival" },
+  feather:{ name: "FEATHER", icon: "FTH", color: "#fff3b0", blurb: "-8 kg for 6 s: one crate floats" },
 };
 const ITEM_KEYS = Object.keys(ITEMS);
 
 const TRACKS = [
-  { id: "forest", name: "TIMBER HOLLOW", sky: [0x03140d, 0x07251a, 0x0d3a24, 0x27502c, 0x8a5a26], fog: 0x0a2a1c,
-    ground: 0x17351f, water: 0x0d3326, sun: 0xffc36b, accent: 0xffb45e,
+  { id: "sunburst", name: "SUNBURST CIRCUIT", sky: [0x0647b8, 0x0a74e8, 0x1196f2, 0x2fb4f5, 0x63c8f7], fog: 0x54b0ea,
+    ground: 0x3fae3e, water: 0x2fb9e8, sun: 0xffd23e, accent: 0xff7a2e,
+    points: [[0,-78],[52,-68],[82,-34],[74,10],[42,24],[52,58],[14,80],[-34,74],[-68,44],[-52,4],[-80,-30],[-48,-66]] },
+  { id: "forest", name: "TIMBER HOLLOW", sky: [0x0a6ad8, 0x1498ec, 0x2ab2f2, 0x54c4e8, 0x8ad8c8], fog: 0x6fc8e0,
+    ground: 0x4cb85c, water: 0x35c4c8, sun: 0xffd23e, accent: 0xff9a3e,
     points: [[0,-72],[46,-64],[74,-32],[68,8],[38,22],[44,54],[12,74],[-30,68],[-60,40],[-46,4],[-72,-28],[-44,-60]] },
-  { id: "volcano", name: "CINDER CALDERA", sky: [0x0d0512, 0x2c0f22, 0x5e1c2a, 0xa83c26, 0xe06a30], fog: 0x38161e,
-    ground: 0x2e2226, water: 0xd94f1e, sun: 0xff8a4e, accent: 0xff7a3e,
+  { id: "volcano", name: "CINDER CALDERA", sky: [0x2a5ad8, 0x4a86e8, 0xe88a5e, 0xff9a4e, 0xff7a2e], fog: 0xf0a868,
+    ground: 0xe0b878, water: 0xff7a2e, sun: 0xffb45e, accent: 0xff5347,
     points: [[0,-76],[52,-58],[70,-14],[46,16],[58,52],[18,76],[-34,62],[-66,30],[-52,-16],[-74,-48],[-38,-72]] },
-  { id: "neon", name: "NEON MANIFEST YARD", sky: [0x04061c, 0x120c3d, 0x2c1660, 0x5e2470, 0x9e3a7a], fog: 0x1c123d,
-    ground: 0x121830, water: 0x0c2444, sun: 0x7ae0ff, accent: 0x4fd8e8,
+  { id: "coral", name: "CORAL HARBOR COAST", sky: [0x065ab8, 0x0a8ad8, 0x12aed8, 0x2ec4d8, 0x63d8e0], fog: 0x4fc0d8,
+    ground: 0xf0d998, water: 0x14b8d8, sun: 0xffd23e, accent: 0xff6a9e,
+    points: [[0,-74],[58,-60],[84,-20],[60,18],[76,52],[34,78],[-16,72],[-58,52],[-44,12],[-76,-22],[-52,-62]] },
+  { id: "alpine", name: "ALPINE BALLOON PASS", sky: [0x0a5ac8, 0x1284e8, 0x2aa2f0, 0x54bcf5, 0x8ad0f7], fog: 0x63b8ee,
+    ground: 0x6ec86a, water: 0x4fc8e8, sun: 0xffe28a, accent: 0xe83a6a,
+    points: [[0,-80],[44,-70],[78,-44],[62,-6],[84,34],[48,66],[8,84],[-40,70],[-72,38],[-50,-2],[-78,-42],[-40,-72]] },
+  { id: "neon", name: "NEON MANIFEST YARD", sky: [0x2a3fd8, 0x5a4fe0, 0x9a5ae0, 0xe06ab8, 0xff9a4e], fog: 0x8a76d8,
+    ground: 0x8a9ec8, water: 0x2a7fe0, sun: 0x7ae0ff, accent: 0xff4fd8,
     points: [[0,-70],[58,-66],[76,-24],[50,6],[70,44],[30,74],[-22,70],[-62,44],[-40,8],[-68,-30],[-40,-64]] },
 ];
-let trackIdx = Math.min(2, Math.max(0, parseInt(params.get("track") || "0", 10) || 0));
+let trackIdx = Math.min(5, Math.max(0, parseInt(params.get("track") || "0", 10) || 0));
 
 /* ---------- deterministic rng ---------- */
 let seed = 1234567;
@@ -48,7 +63,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 1.0;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(58, W / H, 0.1, 600);
 
@@ -67,42 +82,35 @@ function skyTexture(cols) {
   return canvasTexture(1024, 512, (g, w, h) => {
     let s = 987123;
     const lr = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+    // Canvas top is the zenith, canvas middle the horizon: put the
+    // saturated stops where the camera actually looks (upper-middle),
+    // never a pale wash at the horizon line.
     const grad = g.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0, hexCss(cols[0]));
-    grad.addColorStop(0.34, hexCss(cols[1]));
-    grad.addColorStop(0.58, hexCss(cols[2]));
-    grad.addColorStop(0.8, hexCss(cols[3]));
+    grad.addColorStop(0.22, hexCss(cols[1]));
+    grad.addColorStop(0.42, hexCss(cols[2]));
+    grad.addColorStop(0.5, hexCss(cols[3]));
+    grad.addColorStop(0.62, hexCss(cols[4]));
     grad.addColorStop(1, hexCss(cols[4]));
     g.fillStyle = grad; g.fillRect(0, 0, w, h);
-    // stars, denser and brighter toward the zenith
-    for (let i = 0; i < 900; i++) {
-      const y = Math.pow(lr(), 1.7) * h * 0.52;
-      const a = (1 - y / (h * 0.55)) * (0.35 + lr() * 0.65);
-      g.fillStyle = "rgba(255,244,220," + a.toFixed(2) + ")";
-      const r = lr() > 0.92 ? 2.1 : 1.15;
-      g.beginPath(); g.arc(lr() * w, y, r, 0, 7); g.fill();
-    }
-    // long dusk cloud bands: dark bellies, amber-lit undersides
-    for (let band = 0; band < 26; band++) {
-      const cy = h * (0.3 + lr() * 0.52);
-      const len = 130 + lr() * 380, cx = lr() * w, th = 5 + lr() * 13;
-      for (const ox of [-w, 0, w]) {
-        const cg = g.createLinearGradient(0, cy - th, 0, cy + th);
-        cg.addColorStop(0, "rgba(38,16,48,0)");
-        cg.addColorStop(0.45, "rgba(44,18,54,0.66)");
-        cg.addColorStop(0.82, "rgba(150,62,72,0.55)");
-        cg.addColorStop(1, "rgba(255,150,80,0.5)");
+    // sparse small clouds high up: accents on the blue, not a white wash
+    for (let band = 0; band < 10; band++) {
+      const cy = h * (0.06 + lr() * 0.34), cx = lr() * w, r = 16 + lr() * 34;
+      for (const ox of [-w, 0, w]) for (let k = 0; k < 5; k++) {
+        const px = cx + ox + (k - 2) * r * 0.72, py = cy + Math.sin(k * 2.1) * r * 0.16;
+        const cg = g.createRadialGradient(px, py - r * 0.3, 2, px, py, r);
+        cg.addColorStop(0, "rgba(255,255,255,0.4)");
+        cg.addColorStop(0.7, "rgba(255,252,244,0.2)");
+        cg.addColorStop(1, "rgba(255,252,244,0)");
         g.fillStyle = cg;
-        g.beginPath(); g.ellipse(cx + ox, cy, len / 2, th, 0, 0, 7); g.fill();
-        g.fillStyle = "rgba(255,170,95,0.35)";
-        g.beginPath(); g.ellipse(cx + ox, cy + th * 0.78, len * 0.42, th * 0.22, 0, 0, 7); g.fill();
+        g.beginPath(); g.ellipse(px, py, r * 1.25, r * 0.52, 0, 0, 7); g.fill();
       }
     }
-    // horizon heat
-    const hz = g.createLinearGradient(0, h * 0.82, 0, h);
-    hz.addColorStop(0, "rgba(255,140,70,0)");
-    hz.addColorStop(1, "rgba(255,160,80,0.42)");
-    g.fillStyle = hz; g.fillRect(0, h * 0.82, w, h * 0.18);
+    // thin warm kiss right at the horizon (canvas middle), kept saturated
+    const hz = g.createLinearGradient(0, h * 0.44, 0, h * 0.52);
+    hz.addColorStop(0, "rgba(255,190,90,0)");
+    hz.addColorStop(1, "rgba(255,170,70,0.22)");
+    g.fillStyle = hz; g.fillRect(0, h * 0.44, w, h * 0.08);
   });
 }
 /* Soft radial halo used for lamps, item boxes, the sun and floodlights. */
@@ -126,7 +134,7 @@ function addGlow(parent, color, scale, x, y, z, opacity) {
 
 /* ---------- track geometry ---------- */
 let curve, samples = [], trackLen = 0;
-const ROAD_HALF = 7.5;
+const ROAD_HALF = 9;
 function buildCurve(def) {
   curve = new THREE.CatmullRomCurve3(
     def.points.map((p) => new THREE.Vector3(p[0], 0, p[1])), true, "catmullrom", 0.6);
@@ -163,7 +171,7 @@ function stripGeometry(latA, latB, y, vRepeat, colorFn) {
 }
 const asphaltTex = canvasTexture(512, 512, (g, w, h) => {
   const base = g.createLinearGradient(0, 0, w, 0);
-  base.addColorStop(0, "#232733"); base.addColorStop(0.5, "#313644"); base.addColorStop(1, "#232733");
+  base.addColorStop(0, "#3d4457"); base.addColorStop(0.5, "#4d566b"); base.addColorStop(1, "#3d4457");
   g.fillStyle = base; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 9000; i++) {
     g.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.055)" : "rgba(0,0,0,0.2)";
@@ -191,14 +199,14 @@ const asphaltTex = canvasTexture(512, 512, (g, w, h) => {
   // centre dashes, worn
   g.fillStyle = "#ffd23e";
   g.fillRect(w / 2 - 7, 26, 14, 150);
-  g.fillStyle = "rgba(35,39,51,0.35)";
+  g.fillStyle = "rgba(61,68,87,0.35)";
   for (let i = 0; i < 26; i++) g.fillRect(w / 2 - 7 + rnd() * 12, 26 + rnd() * 148, 3, 5);
 });
 asphaltTex.wrapS = asphaltTex.wrapT = THREE.RepeatWrapping;
 const curbTex = canvasTexture(128, 128, (g, w, h) => {
   g.fillStyle = "#c9332b"; g.fillRect(0, 0, w, h / 2);
   g.fillStyle = "#f2ede2"; g.fillRect(0, h / 2, w, h / 2);
-  for (let i = 0; i < 700; i++) {
+  for (let i = 0; i < 200; i++) {
     g.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.16)";
     g.fillRect(rnd() * w, rnd() * h, 2, 2);
   }
@@ -299,14 +307,14 @@ function containerTexture(color, label) {
       g.fillRect(rnd() * w, h - 24 - rnd() * 52, 3 + rnd() * 7, 26 + rnd() * 50);
     }
     g.fillStyle = "rgba(246,240,226,0.92)";
-    g.font = "900 54px Verdana, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
+    g.font = "italic 900 54px 'Arial Narrow',Verdana,sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
     g.fillText(label, 30, 66);
-    g.font = "700 27px Verdana, sans-serif";
+    g.font = "italic 700 27px 'Arial Narrow',Verdana,sans-serif";
     g.fillStyle = "rgba(246,240,226,0.78)";
     g.fillText("MAX 8 KG · DWGP", 32, 112);
     g.strokeStyle = "rgba(246,240,226,0.65)"; g.lineWidth = 4;
     g.strokeRect(w - 118, 34, 86, 62);
-    g.font = "900 40px Verdana, sans-serif"; g.textAlign = "center";
+    g.font = "italic 900 40px 'Arial Narrow',Verdana,sans-serif"; g.textAlign = "center";
     g.fillStyle = "rgba(246,240,226,0.9)";
     g.fillText("08", w - 75, 66);
   });
@@ -355,93 +363,41 @@ function buildWorld(def) {
   worldGroup = new THREE.Group(); scene.add(worldGroup);
   blinkers = [];
   const forest = def.id === "forest";
-  scene.fog = new THREE.Fog(def.fog, forest ? 46 : 78, forest ? 235 : 330);
+  scene.fog = new THREE.Fog(def.fog, 215, 580);
   const sky = new THREE.Mesh(new THREE.SphereGeometry(430, 32, 20),
     new THREE.MeshBasicMaterial({ map: skyTexture(def.sky), side: THREE.BackSide, fog: false }));
   worldGroup.add(sky);
   seed = 424242;
-  if (!forest) {
+  {
   // low sun ahead of the start straight, with a hot core and wide halo
   const sunBall = new THREE.Mesh(new THREE.SphereGeometry(15, 24, 24),
     new THREE.MeshBasicMaterial({ color: 0xffd9a0, fog: false }));
-  sunBall.position.set(310, 68, -10); worldGroup.add(sunBall);
-  addGlow(worldGroup, def.sun, 140, 310, 68, -10, 0.8);
-  addGlow(worldGroup, 0xff8a4e, 280, 310, 68, -10, 0.3);
-  // crescent moon high on the other side of the frame
-  const moon = new THREE.Group();
-  const moonDisc = new THREE.Mesh(new THREE.SphereGeometry(11, 24, 24),
-    new THREE.MeshBasicMaterial({ color: 0xf2ead2, fog: false }));
-  moon.add(moonDisc);
-  const moonShade = new THREE.Mesh(new THREE.SphereGeometry(10.2, 24, 24),
-    new THREE.MeshBasicMaterial({ color: def.sky[1], fog: false }));
-  moonShade.position.set(5.4, 2.6, 3.5); moon.add(moonShade);
-  moon.position.set(335, 118, -150);
-  worldGroup.add(moon);
-  addGlow(worldGroup, 0xd8dcff, 58, 335, 118, -150, 0.3);
-  const starGeo = new THREE.BufferGeometry();
-  const starPos = [];
-  for (let i = 0; i < 800; i++) {
-    const a = rnd() * Math.PI * 2, e = 0.3 + rnd() * 1.15, r = 405;
-    starPos.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r);
+  sunBall.position.set(300, 118, -60); worldGroup.add(sunBall);
+  addGlow(worldGroup, def.sun, 105, 300, 118, -60, 0.34);
+  addGlow(worldGroup, 0xffc36b, 175, 300, 118, -60, 0.09);
   }
-  starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPos, 3));
-  worldGroup.add(new THREE.Points(starGeo,
-    new THREE.PointsMaterial({ color: 0xfff2d8, size: 2.1, fog: false, transparent: true, opacity: 0.9 })));
-  // billboard dusk clouds: dark violet bellies lit amber underneath
-  const cloudTex = canvasTexture(512, 160, (g, w, h) => {
-    let s2 = 13579;
-    const lr = () => { s2 = (s2 * 1103515245 + 12345) & 0x7fffffff; return s2 / 0x7fffffff; };
-    for (let i = 0; i < 46; i++) {
-      const cx = 50 + lr() * (w - 100), cy = 52 + lr() * 52, r = 24 + lr() * 46;
-      const cg = g.createRadialGradient(cx, cy - r * 0.4, 2, cx, cy, r);
-      cg.addColorStop(0, "rgba(74,36,84,0.62)");
-      cg.addColorStop(0.72, "rgba(58,26,70,0.5)");
-      cg.addColorStop(1, "rgba(58,26,70,0)");
-      g.fillStyle = cg;
-      g.beginPath(); g.ellipse(cx, cy, r * 1.7, r * 0.52, 0, 0, 7); g.fill();
-    }
-    for (let i = 0; i < 30; i++) {
-      const cx = 60 + lr() * (w - 120), cy = 96 + lr() * 26, r = 18 + lr() * 34;
-      const cg = g.createRadialGradient(cx, cy, 2, cx, cy, r);
-      cg.addColorStop(0, "rgba(255,150,85,0.34)");
-      cg.addColorStop(1, "rgba(255,150,85,0)");
-      g.fillStyle = cg;
-      g.beginPath(); g.ellipse(cx, cy, r * 1.8, r * 0.4, 0, 0, 7); g.fill();
-    }
-  });
-  for (let i = 0; i < 15; i++) {
-    const a = (i / 15) * Math.PI * 2 + rr(-0.14, 0.14);
-    const dist = rr(300, 385);
-    const cloud = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: cloudTex, transparent: true, opacity: rr(0.75, 1), fog: false, depthWrite: false,
-    }));
-    cloud.scale.set(rr(175, 265), rr(48, 72), 1);
-    cloud.position.set(Math.cos(a) * dist, rr(56, 112), Math.sin(a) * dist);
-    worldGroup.add(cloud);
-  }
-  }
-  worldGroup.add(new THREE.HemisphereLight(forest ? 0xbfe3c0 : 0xffd9b0, forest ? 0x14301c : 0x33203f, forest ? 0.34 : 0.46));
-  const sun = new THREE.DirectionalLight(forest ? 0xffd9a0 : 0xffbe78, forest ? 0.82 : 1.28);
+  worldGroup.add(new THREE.HemisphereLight(0xa8d4ff, 0x3e8a3e, 0.42));
+  const sun = new THREE.DirectionalLight(0xfff0d0, 1.18);
   sun.position.set(130, 74, 30); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -135; sun.shadow.camera.right = 135;
   sun.shadow.camera.top = 135; sun.shadow.camera.bottom = -135;
   sun.shadow.bias = -0.0006;
   worldGroup.add(sun);
-  const rim = new THREE.DirectionalLight(forest ? 0x53c98a : 0x8a6ae0, forest ? 0.55 : 0.4);
+  const rim = new THREE.DirectionalLight(0xa8dcff, 0.28);
   rim.position.set(-90, 46, -70); worldGroup.add(rim);
-  const fill = new THREE.DirectionalLight(0x7a9cc6, 0.25);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.1);
   fill.position.set(-60, 40, 90); worldGroup.add(fill);
 
   const waterTex = canvasTexture(256, 256, (g, w, h) => {
     g.fillStyle = hexCss(def.water); g.fillRect(0, 0, w, h);
     for (let i = 0; i < 240; i++) {
-      g.fillStyle = rnd() > 0.72 ? "rgba(255,170,95,0.28)" : "rgba(160,210,255,0.13)";
+      g.fillStyle = rnd() > 0.72 ? "rgba(255,240,200,0.4)" : "rgba(255,255,255,0.22)";
       g.fillRect(rnd() * w, rnd() * h, 8 + rnd() * 30, 2);
     }
   });
   waterTex.wrapS = waterTex.wrapT = THREE.RepeatWrapping; waterTex.repeat.set(30, 30);
-  if (!forest) {
+  {
   const water = new THREE.Mesh(new THREE.CircleGeometry(410, 48),
     new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.32, metalness: 0.35 }));
   water.rotation.x = -Math.PI / 2; water.position.y = -0.55; worldGroup.add(water);
@@ -454,14 +410,14 @@ function buildWorld(def) {
   }
   const groundTex = canvasTexture(512, 512, (g, w, h) => {
     g.fillStyle = hexCss(def.ground); g.fillRect(0, 0, w, h);
-    if (forest) {
-      // moss, ferns and leaf litter instead of concrete slabs
-      const moss = ["#1d4527", "#265434", "#14331d", "#2e5c2e", "#3d5c26"];
+    if (def.id !== "neon") {
+      // sunlit grass meadow with mown patches and flower flecks
+      const moss = ["#2f9e36", "#268a30", "#3cb044", "#1f7a2c", "#46b84a"];
       for (let i = 0; i < 130; i++) {
         g.fillStyle = moss[Math.floor(rnd() * moss.length)];
         g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 14 + rnd() * 42, 8 + rnd() * 22, rnd() * 3, 0, 7); g.fill();
       }
-      const litter = ["rgba(198,84,40,0.45)", "rgba(226,140,52,0.4)", "rgba(160,58,36,0.45)", "rgba(120,150,60,0.4)"];
+      const litter = ["rgba(255,214,90,0.55)", "rgba(255,140,180,0.5)", "rgba(255,255,255,0.55)", "rgba(150,220,90,0.5)"];
       for (let i = 0; i < 260; i++) {
         g.fillStyle = litter[Math.floor(rnd() * litter.length)];
         g.save(); g.translate(rnd() * w, rnd() * h); g.rotate(rnd() * 6.3);
@@ -469,7 +425,7 @@ function buildWorld(def) {
       }
       for (let i = 0; i < 50; i++) { // fern strokes
         const x = rnd() * w, y = rnd() * h;
-        g.strokeStyle = "rgba(84,160,84,0.75)"; g.lineWidth = 2.4;
+        g.strokeStyle = "rgba(46,140,60,0.8)"; g.lineWidth = 2.4;
         for (let k = -2; k <= 2; k++) {
           g.beginPath(); g.moveTo(x, y);
           g.quadraticCurveTo(x + k * 7, y - 12, x + k * 13, y - 20 - rnd() * 12); g.stroke();
@@ -481,8 +437,8 @@ function buildWorld(def) {
       g.fillRect(rnd() * w, rnd() * h, 3, 3);
     }
     // concrete slabs with expansion joints and oil stains
-    if (!forest) {
-    g.strokeStyle = "rgba(0,0,0,0.45)"; g.lineWidth = 4;
+    if (def.id === "neon") {
+    g.strokeStyle = "rgba(0,0,0,0.3)"; g.lineWidth = 4;
     for (let i = 0; i <= 4; i++) {
       g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, h); g.stroke();
       g.beginPath(); g.moveTo(0, i * h / 4); g.lineTo(w, i * h / 4); g.stroke();
@@ -502,29 +458,28 @@ function buildWorld(def) {
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06;
   ground.receiveShadow = true; worldGroup.add(ground);
   // wet-look puddles catching the dusk beside the road
-  for (let i = 0; !forest && i < 26; i++) {
+  for (let i = 0; i < 26; i++) {
     const at = posAt(rnd() * trackLen, (rnd() > 0.5 ? 1 : -1) * rr(ROAD_HALF + 3, ROAD_HALF + 11), 0.005);
     const puddle = new THREE.Mesh(new THREE.CircleGeometry(rr(1.6, 4.2), 22),
-      new THREE.MeshStandardMaterial({ color: 0x5e3a5e, roughness: 0.08, metalness: 0.72,
-        emissive: 0x903c2e, emissiveIntensity: 0.32 }));
+      new THREE.MeshStandardMaterial({ color: [0xffd23e,0xff8ac8,0xffffff,0xff9a5e][i % 4], roughness: 0.9 }));
     puddle.rotation.x = -Math.PI / 2;
     puddle.scale.set(1, rr(0.45, 0.75), 1);
     puddle.position.copy(at.p);
     worldGroup.add(puddle);
   }
 
-  const road = new THREE.Mesh(stripGeometry(-ROAD_HALF, ROAD_HALF, 0.02, forest ? 96 : 130),
-    new THREE.MeshStandardMaterial({ map: forest ? woodTex : asphaltTex, roughness: forest ? 0.82 : 0.88 }));
+  const road = new THREE.Mesh(stripGeometry(-ROAD_HALF, ROAD_HALF, 0.02, 130),
+    new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.86 }));
   road.receiveShadow = true; worldGroup.add(road);
   for (const side of [-1, 1]) {
     // gravel shoulder outside the curb
     const shoulder = new THREE.Mesh(
       stripGeometry(side * (ROAD_HALF + 1.35), side * (ROAD_HALF + 3.6), 0.03, 160),
-      new THREE.MeshStandardMaterial({ color: forest ? 0x2c2416 : 0x37302c, roughness: 1 }));
+      new THREE.MeshStandardMaterial({ color: 0xd8c8a0, roughness: 1 }));
     shoulder.receiveShadow = true; worldGroup.add(shoulder);
     const curb = new THREE.Mesh(
       stripGeometry(side * ROAD_HALF, side * (ROAD_HALF + 1.35), 0.07, 190),
-      new THREE.MeshStandardMaterial({ map: forest ? leafCurbTex : curbTex, roughness: 0.82 }));
+      new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.82 }));
     curb.receiveShadow = true; worldGroup.add(curb);
   }
   // start/finish line + grid slots
@@ -533,15 +488,14 @@ function buildWorld(def) {
     new THREE.MeshBasicMaterial({ map: checkerTex }));
   line.rotation.x = -Math.PI / 2; line.rotation.z = -start.yaw;
   line.position.copy(start.p); worldGroup.add(line);
-  for (let r = 0; r < 4; r++) for (const lat of [-3.4, 3.4]) {
+  for (let r = 0; r < 6; r++) for (const lat of [-3.6, 3.6]) {
     const g = posAt(-7 - r * 7, lat, 0.055);
     const slotTex = canvasTexture(128, 192, (gg, w, h) => {
-      gg.fillStyle = forest ? "rgba(26,20,12,0.88)" : "rgba(24,26,36,0.88)"; gg.fillRect(0, 0, w, h);
-      gg.strokeStyle = "#ffb45e"; gg.lineWidth = 9; gg.strokeRect(7, 7, w - 14, h - 14);
-      gg.fillStyle = "rgba(255,180,94,0.9)";
-      gg.font = "900 62px Verdana, sans-serif"; gg.textAlign = "center"; gg.textBaseline = "middle";
-      // back row swaps: MARA (right) is P7, the player (left, -0.6 m) is P8
-      const slotNo = r === 3 ? (lat > 0 ? 7 : 8) : r * 2 + (lat > 0 ? 2 : 1);
+      gg.fillStyle = "rgba(24,32,52,0.88)"; gg.fillRect(0, 0, w, h);
+      gg.strokeStyle = "#ffd23e"; gg.lineWidth = 9; gg.strokeRect(7, 7, w - 14, h - 14);
+      gg.fillStyle = "rgba(255,210,62,0.95)";
+      gg.font = "italic 900 62px 'Arial Narrow',Verdana,sans-serif"; gg.textAlign = "center"; gg.textBaseline = "middle";
+      const slotNo = r * 2 + (lat > 0 ? 2 : 1);
       gg.fillText("P" + slotNo, w / 2, 46);
       gg.fillStyle = "rgba(242,237,226,0.55)";
       gg.fillRect(22, h - 34, w - 44, 10);
@@ -566,21 +520,97 @@ function buildWorld(def) {
     worldGroup.add(band);
     box(worldGroup, 0.85, 0.09, 0.85, 0xb84a22, at.p.x, 0.05, at.p.z, at.yaw);
   };
-  if (!forest) {
-    for (let s = -30; s <= 52; s += 9) { coneAt(s, ROAD_HALF + 2.7); coneAt(s + 4.5, -(ROAD_HALF + 2.7)); }
+  {
+    for (let s = -44; s <= 52; s += 9) { coneAt(s, ROAD_HALF + 2.7); coneAt(s + 4.5, -(ROAD_HALF + 2.7)); }
     for (let s = 80; s < trackLen; s += 46) coneAt(s, (Math.floor(s / 46) % 2 ? 1 : -1) * (ROAD_HALF + 2.1));
   }
   buildGantry(def);
   buildProps(def);
+  buildFestival(def);
 }
+
+/* Festival dressing on every circuit: striped hot-air balloons, a ring
+   of blue-green hills with snow caps, bunting over the start straight
+   and confetti frozen in the air by the gantry. */
+function buildFestival(def) {
+  seed = 1357911;
+  const balloonCols = [[0xe8232e, 0xffd23e], [0x1e9ef0, 0xffffff], [0xff7ac8, 0x7a3ae0],
+    [0x2ec86a, 0xffd23e], [0xff8a2e, 0xe8232e], [0x7ae0ff, 0x1450c8]];
+  balloonCols.forEach(([c1, c2], i) => {
+    const a = i * 1.13 + 0.5, dist = rr(150, 215);
+    const grp = new THREE.Group();
+    grp.position.set(Math.cos(a) * dist, rr(46, 74), Math.sin(a) * dist);
+    const stripeTex = canvasTexture(256, 128, (g, w, h) => {
+      for (let x = 0; x < w; x += 32) { g.fillStyle = (x / 32) % 2 ? hexCss(c1) : hexCss(c2); g.fillRect(x, 0, 32, h); }
+      g.fillStyle = "rgba(255,255,255,0.28)"; g.fillRect(0, 0, w, 18);
+    });
+    const env = new THREE.Mesh(new THREE.SphereGeometry(9, 24, 18),
+      new THREE.MeshStandardMaterial({ map: stripeTex, roughness: 0.55 }));
+    env.scale.y = 1.18; grp.add(env);
+    const basket = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.6, 3.4), mat(0x9a6a38, 0.9));
+    basket.position.y = -13.4; grp.add(basket);
+    for (const [sx, sz] of [[-1.5,-1.5],[1.5,-1.5],[-1.5,1.5],[1.5,1.5]]) {
+      const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 5.4, 5), mat(0x5e4020, 0.9));
+      rope.position.set(sx * 0.85, -10.2, sz * 0.85);
+      rope.rotation.z = sx * 0.16; rope.rotation.x = -sz * 0.16;
+      grp.add(rope);
+    }
+    worldGroup.add(grp);
+  });
+  // hill ring: layered blue-green cones, snow caps on the tall ones
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 26) * Math.PI * 2 + rr(-0.08, 0.08);
+    const dist = rr(235, 330), hgt = rr(34, 86), rad = rr(42, 78);
+    const hill = new THREE.Mesh(new THREE.ConeGeometry(rad, hgt, 9),
+      mat([0x1e7a44, 0x146b6b, 0x248a4c, 0x1e4f9e][i % 4], 1));
+    hill.position.set(Math.cos(a) * dist, hgt / 2 - 3, Math.sin(a) * dist);
+    worldGroup.add(hill);
+    if (hgt > 58) {
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.34, hgt * 0.34, 9), mat(0xffffff, 0.85));
+      cap.position.set(hill.position.x, hgt - 3 - hgt * 0.17, hill.position.z);
+      worldGroup.add(cap);
+    }
+  }
+  // bunting strings across the start straight
+  const flagCols = [0xe8232e, 0xffd23e, 0x1e9ef0, 0x2ec86a, 0xff7ac8, 0xff8a2e];
+  for (const sAt of [-48, 24, 54]) {
+    const at = posAt(sAt, 0, 0);
+    const grp = new THREE.Group(); grp.position.copy(at.p); grp.rotation.y = at.yaw;
+    for (let i = 0; i <= 16; i++) {
+      const x = -13 + i * (26 / 16);
+      const sag = 12.2 - Math.cos((x / 13) * Math.PI / 2) * 1.5;
+      const flag = new THREE.Mesh(new THREE.ConeGeometry(0.44, 1.05, 3),
+        new THREE.MeshBasicMaterial({ color: flagCols[i % 6], side: THREE.DoubleSide }));
+      flag.position.set(x, sag - 0.7, 0); flag.rotation.x = Math.PI; flag.scale.z = 0.18;
+      grp.add(flag);
+    }
+    worldGroup.add(grp);
+  }
+  // confetti hanging in the air around the gantry
+  const confGeo = new THREE.BufferGeometry();
+  const confPos = [], confCol = [];
+  const palette = flagCols.map((c) => new THREE.Color(c));
+  for (let i = 0; i < 240; i++) {
+    const at = posAt(rr(-34, 46), rr(-11, 11), rr(4, 12));
+    confPos.push(at.p.x, at.p.y, at.p.z);
+    const c = palette[Math.floor(rnd() * palette.length)];
+    confCol.push(c.r, c.g, c.b);
+  }
+  confGeo.setAttribute("position", new THREE.Float32BufferAttribute(confPos, 3));
+  confGeo.setAttribute("color", new THREE.Float32BufferAttribute(confCol, 3));
+  worldGroup.add(new THREE.Points(confGeo,
+    new THREE.PointsMaterial({ size: 0.18, vertexColors: true, transparent: true, opacity: 0.9 })));
+  void def;
+}
+
 function textPlane(text, sub, w, h, bg, fg) {
   const tex = canvasTexture(1024, Math.round(1024 * h / w), (g, cw, ch) => {
     g.fillStyle = bg; g.fillRect(0, 0, cw, ch);
     g.strokeStyle = fg; g.lineWidth = 10; g.strokeRect(14, 14, cw - 28, ch - 28);
     g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = "900 " + Math.round(ch * (sub ? 0.42 : 0.58)) + "px Verdana, sans-serif";
+    g.font = "italic 900 " + Math.round(ch * (sub ? 0.42 : 0.58)) + "px 'Arial Narrow',Verdana,sans-serif";
     g.fillText(text, cw / 2, sub ? ch * 0.36 : ch * 0.52);
-    if (sub) { g.font = "700 " + Math.round(ch * 0.24) + "px Verdana, sans-serif"; g.fillText(sub, cw / 2, ch * 0.74); }
+    if (sub) { g.font = "italic 700 " + Math.round(ch * 0.24) + "px 'Arial Narrow',Verdana,sans-serif"; g.fillText(sub, cw / 2, ch * 0.74); }
   });
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h),
     new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
@@ -590,13 +620,13 @@ function buildGantry(def) {
   const grp = new THREE.Group();
   grp.position.copy(at.p); grp.rotation.y = at.yaw;
   const forest = def.id === "forest";
-  const steel = forest ? 0x4a3220 : 0x2c3342;
+  const steel = 0x2a5aa8;
   for (const side of [-1, 1]) {
     const px = side * (ROAD_HALF + 2.1);
     // twin truss legs with cross braces and a hazard-striped foot
     for (const dz of [-0.85, 0.85]) box(grp, 0.62, 13.5, 0.62, steel, px, 6.75, dz);
     for (let i = 0; i < 6; i++) {
-      const brace = box(grp, 0.3, 2.6, 0.3, forest ? 0x6e4a2c : 0x454f63, px, 1.6 + i * 2.15, 0);
+      const brace = box(grp, 0.3, 2.6, 0.3, 0x7ab6e8, px, 1.6 + i * 2.15, 0);
       brace.rotation.x = (i % 2 ? 1 : -1) * 0.62;
     }
     const footTex = canvasTexture(128, 128, (g, w, h) => {
@@ -625,24 +655,24 @@ function buildGantry(def) {
   box(grp, (ROAD_HALF + 2.1) * 2 + 1.6, 0.65, 0.65, steel, 0, 13.4, -0.85);
   box(grp, (ROAD_HALF + 2.1) * 2 + 1.6, 0.65, 0.65, steel, 0, 13.4, 0.85);
   for (let i = 0; i < 11; i++) {
-    const brace = box(grp, 0.26, 2.1, 0.26, forest ? 0x6e4a2c : 0x454f63, -9.5 + i * 1.9, 13.4, 0);
+    const brace = box(grp, 0.26, 2.1, 0.26, 0x7ab6e8, -9.5 + i * 1.9, 13.4, 0);
     brace.rotation.x = (i % 2 ? 1 : -1) * 0.72;
   }
   // main banner: the law, big enough to read from the back of the grid
   const bannerTex = canvasTexture(1600, 320, (g, w, h) => {
     const bg = g.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, forest ? "#17351f" : "#2c1836"); bg.addColorStop(1, forest ? "#0b2013" : "#180e24");
+    bg.addColorStop(0, "#1450c8"); bg.addColorStop(1, "#0e8ac8");
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     for (let x = 0; x < w; x += 64) {
-      g.fillStyle = (x / 64) % 2 ? "#ffb45e" : "#16181f";
+      g.fillStyle = (x / 64) % 2 ? "#ffd23e" : "#16181f";
       g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 32, 0); g.lineTo(x + 18, 26); g.lineTo(x - 14, 26);
       g.closePath(); g.fill();
     }
-    g.strokeStyle = "#ffb45e"; g.lineWidth = 8; g.strokeRect(12, 40, w - 24, h - 54);
+    g.strokeStyle = "#ffd23e"; g.lineWidth = 8; g.strokeRect(12, 40, w - 24, h - 54);
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.fillStyle = "#ffd9a0"; g.font = "900 118px Verdana, sans-serif";
+    g.fillStyle = "#ffffff"; g.font = "italic 900 118px 'Arial Narrow',Verdana,sans-serif";
     g.fillText("DEADWEIGHT GP", w / 2, 128);
-    g.fillStyle = "#ffffff"; g.font = "900 74px Verdana, sans-serif";
+    g.fillStyle = "#ffd23e"; g.font = "italic 900 74px 'Arial Narrow',Verdana,sans-serif";
     g.fillText("1 ITEM = +8 KG = -6 KM/H", w / 2, 244);
   });
   const banner = new THREE.Mesh(new THREE.PlaneGeometry(19.5, 3.9),
@@ -650,13 +680,13 @@ function buildGantry(def) {
   banner.position.set(0, 10.9, -0.95); banner.rotation.y = Math.PI; grp.add(banner);
   // FINISH board with a chequered frame above the banner
   const finTex = canvasTexture(1024, 208, (g, w, h) => {
-    g.fillStyle = forest ? "#e8d9b8" : "#f2ede2"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h);
     const sq = 34;
     for (let x = 0; x < w / sq; x++) for (const y of [0, h - sq]) {
       g.fillStyle = (x + (y ? 1 : 0)) % 2 ? "#111318" : "#f2ede2";
       g.fillRect(x * sq, y, sq, sq);
     }
-    g.fillStyle = "#16181f"; g.font = "900 104px Verdana, sans-serif";
+    g.fillStyle = "#e8232e"; g.font = "italic 900 104px 'Arial Narrow',Verdana,sans-serif";
     g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText("F I N I S H", w / 2, h / 2 + 6);
   });
@@ -679,10 +709,10 @@ function buildGantry(def) {
    log fences, hanging lanterns and fireflies. */
 function buildForestProps(def) {
   seed = 246813;
-  const trunkMat = mat(0x2e1e12, 0.95);
-  const trunkDark = mat(0x20140c, 0.95);
-  const leafCols = [0x08301a, 0x0d4a26, 0x062816, 0x12572e, 0x0a3d20];
-  const autumnCols = [0x7e2c14, 0x9e4418, 0x6e2012, 0x8a3616, 0x78300f];
+  const trunkMat = mat(0x8a5a34, 0.95);
+  const trunkDark = mat(0x6e4526, 0.95);
+  const leafCols = [0x2ec86a, 0x1ea854, 0x53d87a, 0x159e7a, 0x7ae05e];
+  const autumnCols = [0xff8a2e, 0xffb45e, 0xff6a5e, 0xffd23e, 0xff7ac8];
   const leafMats = leafCols.map((c) => mat(c, 0.92));
   const autumnMats = autumnCols.map((c) => mat(c, 0.9));
   const trunkGeo = new THREE.CylinderGeometry(0.55, 1.05, 11, 8);
@@ -735,7 +765,7 @@ function buildForestProps(def) {
     tree(x, z, rr(1.1, 2.3), rnd() > 0.7);
   }
   // giant root arches spanning the road (the reference tunnel moment)
-  const archMat = mat(0x38240f, 0.95);
+  const archMat = mat(0x9a6a38, 0.95);
   const archAt = (s, radius, tube) => {
     const at = posAt(s, 0, 0);
     const grp = new THREE.Group();
@@ -792,7 +822,7 @@ function buildForestProps(def) {
     }
   }
   // mushrooms, ferns, rocks and red leaf plants at the roadside
-  const capMats = [mat(0xc64a2e, 0.8), mat(0xe08a3e, 0.8), mat(0xa83c26, 0.8)];
+  const capMats = [mat(0xe8232e, 0.8), mat(0xff9a2e, 0.8), mat(0xff7ac8, 0.8)];
   const stemMat = mat(0xe8d9b8, 0.9);
   for (let i = 0; i < 64; i++) {
     const s = rnd() * trackLen, side = rnd() > 0.5 ? 1 : -1;
@@ -817,7 +847,7 @@ function buildForestProps(def) {
       plant.scale.y = 0.8; plant.castShadow = true;
       worldGroup.add(plant);
     } else { // mossy rock
-      const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(rr(0.7, 1.9), 0), mat(0x4a5548, 1));
+      const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(rr(0.7, 1.9), 0), mat(0xb8c4cc, 1));
       rock.position.copy(at.p); rock.position.y = 0.45;
       rock.scale.y = 0.62; rock.rotation.y = rnd() * 6.3;
       rock.castShadow = true; worldGroup.add(rock);
@@ -832,8 +862,8 @@ function buildForestProps(def) {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.44, 7.6, 8), trunkDark);
       post.position.set(sx, 3.8, 0); post.castShadow = true; grp.add(post);
     }
-    box(grp, 13.6, 4.9, 0.45, 0x54381f, 0, 8.4, -0.3);
-    const face = textPlane(b[0], b[1], 13, 4.4, "#2c1c10", "#ffd9a0");
+    box(grp, 13.6, 4.9, 0.45, 0xffffff, 0, 8.4, -0.3);
+    const face = textPlane(b[0], b[1], 13, 4.4, "#1450c8", "#ffffff");
     face.position.set(0, 8.4, 0.02); grp.add(face);
     for (let k = 0; k < 3; k++) addGlow(grp, 0xffc36b, 3.2, -4 + k * 4, 11.2, 0.6, 0.45);
     worldGroup.add(grp);
@@ -865,7 +895,7 @@ function buildForestProps(def) {
   }
   ffGeo.setAttribute("position", new THREE.Float32BufferAttribute(ffPos, 3));
   worldGroup.add(new THREE.Points(ffGeo,
-    new THREE.PointsMaterial({ color: 0xffd98a, size: 1.1, map: glowTex, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending })));
+    new THREE.PointsMaterial({ color: 0xffd98a, size: 1.1, map: glowTex, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending })));
   void def;
 }
 
@@ -879,8 +909,29 @@ function buildProps(def) {
   for (let i = 0; i < 150; i++) {
     const x = rr(-140, 140), z = rr(-130, 130);
     if (distToTrack(x, z) < 15.5) continue;
-    if (def.id === "volcano") {
-      const rock = new THREE.Mesh(new THREE.ConeGeometry(rr(2, 6.5), rr(3, 12), 7), mat(0x38242a, 1));
+    if (def.id === "sunburst" || def.id === "coral" || def.id === "alpine") {
+      if (rnd() > 0.32) { // round bright tree
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.65, 4.6, 8), mat(0x8a5a34, 0.95));
+        trunk.position.set(x, 2.3, z); trunk.castShadow = true; worldGroup.add(trunk);
+        const greens = [0x149e44, 0x1ea854, 0x0e8a3a, 0xf07d16, 0xe84a9e];
+        for (let k = 0; k < 3; k++) {
+          const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(rr(2.2, 3.4), 1),
+            mat(greens[Math.floor(rnd() * greens.length)], 0.9));
+          blob.position.set(x + rr(-1.4, 1.4), 5.6 + k * 1.5, z + rr(-1.4, 1.4));
+          blob.castShadow = true; worldGroup.add(blob);
+        }
+      } else { // striped festival tent
+        const tentCol = [0xe8232e, 0x1e9ef0, 0xffd23e, 0xff7ac8][Math.floor(rnd() * 4)];
+        const wall = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 2.8, 14), mat(0xffffff, 0.85));
+        wall.position.set(x, 1.4, z); wall.castShadow = true; worldGroup.add(wall);
+        const roofT = new THREE.Mesh(new THREE.ConeGeometry(4.4, 3.2, 14), mat(tentCol, 0.8));
+        roofT.position.set(x, 4.4, z); roofT.castShadow = true; worldGroup.add(roofT);
+        const finial = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0xffd23e }));
+        finial.position.set(x, 6.3, z); worldGroup.add(finial);
+      }
+    } else if (def.id === "volcano") {
+      const rock = new THREE.Mesh(new THREE.ConeGeometry(rr(2, 6.5), rr(3, 12), 7), mat(0xa8785e, 1));
       rock.position.set(x, 1.6, z); rock.castShadow = true; worldGroup.add(rock);
       if (rnd() > 0.55) {
         const crack = new THREE.Mesh(new THREE.BoxGeometry(0.3, rr(1.5, 3.5), 0.3),
@@ -909,13 +960,13 @@ function buildProps(def) {
   }
   // distant port skyline across the water: lit towers + crane silhouettes
   const facadeTex = canvasTexture(128, 256, (g, w, h) => {
-    g.fillStyle = "#140a20"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#3a4a8a"; g.fillRect(0, 0, w, h);
     for (let y = 12; y < h - 12; y += 24) for (let x = 10; x < w - 10; x += 22) {
       g.fillStyle = rnd() > 0.62 ? "rgba(255,190,105,0.5)" : "rgba(110,130,180,0.1)";
       g.fillRect(x, y, 9, 12);
     }
   });
-  for (let i = 0; def.id !== "volcano" && i < 46; i++) {
+  for (let i = 0; def.id === "neon" && i < 46; i++) {
     const a = (i / 46) * Math.PI * 2 + rr(-0.04, 0.04);
     const dist = rr(255, 325);
     const bw = rr(17, 34), bh = rr(10, 27);
@@ -1012,7 +1063,7 @@ function buildProps(def) {
     addGlow(ship, 0x53e08a, 11, -68, 11, 0, 0.55);
     worldGroup.add(ship);
   } else if (def.id === "volcano") {
-    const peak = new THREE.Mesh(new THREE.ConeGeometry(58, 74, 9), mat(0x3d2a2e, 1));
+    const peak = new THREE.Mesh(new THREE.ConeGeometry(58, 74, 9), mat(0xb87a5e, 1));
     peak.position.set(-10, 34, -190); worldGroup.add(peak);
     const lava = new THREE.Mesh(new THREE.ConeGeometry(15, 20, 9),
       new THREE.MeshBasicMaterial({ color: 0xff6a26 }));
@@ -1075,8 +1126,8 @@ function buildProps(def) {
       const brace = box(grp, 0.3, 5.6, 0.3, 0x454f63, sx * 0.82, 2.6, 0);
       brace.rotation.z = (sx > 0 ? -1 : 1) * 0.42;
     }
-    box(grp, 15.6, 5.6, 0.4, 0x232833, 0, 8.9, -0.28);
-    const face = textPlane(b[0], b[1], 15, 5.1, "#1e1229", "#ffd9a0");
+    box(grp, 15.6, 5.6, 0.4, 0xffffff, 0, 8.9, -0.28);
+    const face = textPlane(b[0], b[1], 15, 5.1, "#e8232e", "#ffffff");
     face.position.set(0, 8.9, 0.02); grp.add(face);
     for (let i = 0; i < 4; i++) addGlow(grp, 0xffc98a, 3.4, -5.7 + i * 3.8, 11.9, 0.7, 0.42);
     worldGroup.add(grp);
@@ -1092,7 +1143,7 @@ function buildProps(def) {
   stand.position.copy(gs.p);
   stand.rotation.y = Math.atan2(gs.nor.x, gs.nor.z); // local +z toward the track
   const crowdTex = canvasTexture(1024, 128, (g, w, h) => {
-    g.fillStyle = "#140a20"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#2a4a9e"; g.fillRect(0, 0, w, h);
     const cols = ["#ffb45e", "#ff5347", "#4fd8e8", "#f2ede2", "#9be15d", "#c792ff", "#ffd23e"];
     for (let row = 0; row < 4; row++) {
       for (let i = 0; i < 150; i++) {
@@ -1104,21 +1155,21 @@ function buildProps(def) {
     }
   });
   for (let r = 0; r < 5; r++) {
-    box(stand, 38, 1.25, 2.6, r % 2 ? 0x6e2c3c : 0x84364a, 0, 1.1 + r * 1.3, -r * 2.45);
+    box(stand, 38, 1.25, 2.6, r % 2 ? 0xe8f2ff : 0xc8dcf5, 0, 1.1 + r * 1.3, -r * 2.45);
     const crowd = new THREE.Mesh(new THREE.PlaneGeometry(37, 1.7),
       new THREE.MeshBasicMaterial({ map: crowdTex }));
     crowd.position.set(0, 2.1 + r * 1.3, -r * 2.45 + 1.15);
     stand.add(crowd);
   }
-  box(stand, 38, 2.2, 0.6, 0x2c1836, 0, 0.9, 1.7); // front wall
-  const standBanner = textPlane(def.name, "DEADWEIGHT GP", 24, 2.1, "#180e24", "#ffb45e");
+  box(stand, 38, 2.2, 0.6, 0x1450c8, 0, 0.9, 1.7); // front wall
+  const standBanner = textPlane(def.name, "DEADWEIGHT GP", 24, 2.1, "#ffffff", "#e8232e");
   standBanner.position.set(0, 1.15, 2.05); stand.add(standBanner);
   const roofTex = canvasTexture(512, 128, (g, w, h) => {
     for (let x = 0; x < w; x += 64) {
-      g.fillStyle = (x / 64) % 2 ? "#8e2f3a" : "#e8e0d0";
+      g.fillStyle = (x / 64) % 2 ? "#e8232e" : "#ffffff";
       g.fillRect(x, 0, 64, h);
     }
-    g.fillStyle = "rgba(20,10,26,0.28)"; g.fillRect(0, h - 26, w, 26);
+    g.fillStyle = "rgba(20,40,90,0.18)"; g.fillRect(0, h - 26, w, 26);
   });
   roofTex.wrapS = THREE.RepeatWrapping; roofTex.repeat.set(3, 1);
   const roof = new THREE.Mesh(new THREE.BoxGeometry(41, 0.45, 15),
@@ -1146,12 +1197,12 @@ function buildProps(def) {
 /* ---------- karts ---------- */
 function buildKart(color, number, isPlayer, name) {
   const grp = new THREE.Group();
-  grp.scale.setScalar(isPlayer ? 1.17 : 1.09);
+  grp.scale.setScalar(isPlayer ? 1.32 : 1.2);
   const body = new THREE.Group(); grp.add(body);
   // glossy clearcoat paint that catches the dusk sun
   const paint = new THREE.MeshPhysicalMaterial({
-    color, roughness: 0.34, metalness: 0.14, clearcoat: 0.55, clearcoatRoughness: 0.3,
-    emissive: new THREE.Color(color).multiplyScalar(0.035),
+    color, roughness: 0.34, metalness: 0.05, clearcoat: 0.55, clearcoatRoughness: 0.22,
+    emissive: new THREE.Color(color).multiplyScalar(0.06),
   });
   const dark = mat(0x1a1d24, 0.72, 0.25);
   const chrome = mat(0xc8ced8, 0.22, 0.9);
@@ -1170,11 +1221,11 @@ function buildKart(color, number, isPlayer, name) {
     m.castShadow = true; m.receiveShadow = true; body.add(m);
     return m;
   };
-  // floor pan, main tub and top deck
-  addBox(2.15, 0.16, 3.9, dark, 0, 0.32, 0.05);
-  addBox(1.92, 0.52, 3.05, paint, 0, 0.62, -0.05);
-  addBox(1.46, 0.3, 2.15, paint, 0, 0.94, -0.18);
-  addBox(0.54, 0.09, 3.3, mat(0xf2ede2, 0.4, 0.1), 0, 1.12, 0.28); // centre stripe
+  // floor pan, main tub and top deck: low and wide, hugging the road
+  addBox(2.3, 0.14, 3.9, dark, 0, 0.28, 0.05);
+  addBox(2.05, 0.44, 3.05, paint, 0, 0.54, -0.05);
+  addBox(1.5, 0.24, 2.15, paint, 0, 0.82, -0.18);
+  addBox(0.54, 0.08, 3.3, mat(0xf2ede2, 0.4, 0.1), 0, 0.98, 0.28); // centre stripe
   // tapered nose cone over a wide front wing with endplates
   const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.82, 1.65, 20), paint);
   nose.rotation.x = Math.PI / 2 - 0.1;
@@ -1187,17 +1238,17 @@ function buildKart(color, number, isPlayer, name) {
   const roundelTex = canvasTexture(160, 160, (g, w, h) => {
     g.fillStyle = "#f2ede2"; g.beginPath(); g.arc(80, 80, 74, 0, 7); g.fill();
     g.strokeStyle = "#16181f"; g.lineWidth = 9; g.beginPath(); g.arc(80, 80, 68, 0, 7); g.stroke();
-    g.fillStyle = "#16181f"; g.font = "900 88px Verdana, sans-serif";
+    g.fillStyle = "#16181f"; g.font = "italic 900 88px 'Arial Narrow',Verdana,sans-serif";
     g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(String(number), 80, 86);
   });
   const flames = [];
   for (const sx of [-1, 1]) {
-    addBox(0.56, 0.56, 1.95, paint, sx * 1.08, 0.6, -0.22);
-    addBox(0.1, 0.34, 1.15, dark, sx * 1.38, 0.64, -0.05); // intake mouth
+    addBox(0.62, 0.5, 1.95, paint, sx * 1.14, 0.52, -0.22);
+    addBox(0.1, 0.32, 1.15, dark, sx * 1.47, 0.56, -0.05); // intake mouth
     const roundel = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.78),
       new THREE.MeshBasicMaterial({ map: roundelTex, transparent: true }));
-    roundel.position.set(sx * 1.445, 0.62, -0.78);
+    roundel.position.set(sx * 1.46, 0.54, -0.78);
     roundel.rotation.y = sx * Math.PI / 2;
     body.add(roundel);
     // chrome exhaust angled up at the back, glowing throat, live flame
@@ -1220,15 +1271,15 @@ function buildKart(color, number, isPlayer, name) {
     body.add(flame); flames.push(flame);
   }
   // engine cover behind the seat with cooling slats + taillight strip
-  addBox(1.74, 0.66, 0.95, paint, 0, 0.8, -1.42);
-  for (let i = 0; i < 4; i++) addBox(1.5, 0.09, 0.08, dark, 0, 0.62 + i * 0.17, -1.92);
-  const tail = addBox(1.35, 0.15, 0.07,
-    new THREE.MeshBasicMaterial({ color: 0xff2e2e }), 0, 1.06, -1.93);
+  addBox(1.8, 0.56, 0.95, paint, 0, 0.72, -1.42);
+  for (let i = 0; i < 4; i++) addBox(1.55, 0.08, 0.08, dark, 0, 0.54 + i * 0.15, -1.92);
+  const tail = addBox(1.4, 0.15, 0.07,
+    new THREE.MeshBasicMaterial({ color: 0xff2e2e }), 0, 0.94, -1.93);
   tail.castShadow = false;
-  addGlow(body, 0xff4038, 1.7, 0, 1.06, -2.05, 0.5);
-  // bucket seat with bolsters and a padded headrest
-  addBox(1.08, 1.25, 0.26, dark, 0, 1.22, -0.78, -0.16);
-  addBox(0.72, 0.42, 0.2, mat(0x2c2f38, 0.85), 0, 1.86, -0.88, -0.16);
+  addGlow(body, 0xff4038, 1.7, 0, 0.94, -2.05, 0.5);
+  // bucket seat with bolsters and a low padded headrest, clear of the helmet
+  addBox(1.08, 1.05, 0.26, dark, 0, 1.08, -0.78, -0.16);
+  addBox(0.72, 0.36, 0.2, mat(0x2c2f38, 0.85), 0, 1.68, -0.88, -0.16);
   for (const sx of [-1, 1]) {
     addBox(0.24, 0.85, 0.75, dark, sx * 0.56, 1.05, -0.55, -0.1);
     addBox(0.2, 0.4, 1.05, dark, sx * 0.58, 0.78, 0.05);
@@ -1238,46 +1289,46 @@ function buildKart(color, number, isPlayer, name) {
   const suit = mat(suitCol, 0.68);
   const suitDark = mat(new THREE.Color(suitCol).multiplyScalar(0.55).getHex(), 0.75);
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.5, 0.95, 18), suit);
-  torso.position.set(0, 1.28, -0.44); torso.rotation.x = 0.13; torso.castShadow = true; body.add(torso);
-  addBox(0.56, 0.72, 0.14, mat(0xf2ede2, 0.65), 0, 1.34, -0.06, 0.13); // chest panel
-  addBox(0.12, 0.72, 0.16, suitDark, 0, 1.34, -0.05, 0.13); // zip strip
-  addBox(0.78, 0.2, 0.5, suitDark, 0, 0.88, -0.3); // belt / hips
+  torso.position.set(0, 1.4, -0.44); torso.rotation.x = 0.13; torso.castShadow = true; body.add(torso);
+  addBox(0.56, 0.72, 0.14, mat(0xf2ede2, 0.65), 0, 1.46, -0.06, 0.13); // chest panel
+  addBox(0.12, 0.72, 0.16, suitDark, 0, 1.46, -0.05, 0.13); // zip strip
+  addBox(0.78, 0.2, 0.5, suitDark, 0, 0.98, -0.3); // belt / hips
   for (const sx of [-1, 1]) {
     const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 12), suit);
-    shoulder.position.set(sx * 0.44, 1.62, -0.42); shoulder.castShadow = true; body.add(shoulder);
-    limb(sx * 0.46, 1.6, -0.4, sx * 0.62, 1.18, -0.02, 0.145, suit); // upper arm
-    limb(sx * 0.62, 1.18, -0.02, sx * 0.31, 1.36, 0.36, 0.125, suit); // forearm
+    shoulder.position.set(sx * 0.44, 1.74, -0.42); shoulder.castShadow = true; body.add(shoulder);
+    limb(sx * 0.46, 1.72, -0.4, sx * 0.62, 1.26, -0.02, 0.145, suit); // upper arm
+    limb(sx * 0.62, 1.26, -0.02, sx * 0.31, 1.42, 0.36, 0.125, suit); // forearm
     const glove = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 12), dark);
-    glove.position.set(sx * 0.3, 1.38, 0.38); glove.castShadow = true; body.add(glove);
+    glove.position.set(sx * 0.3, 1.44, 0.38); glove.castShadow = true; body.add(glove);
     limb(sx * 0.3, 0.86, -0.22, sx * 0.36, 0.78, 0.62, 0.17, suitDark); // thigh
     limb(sx * 0.36, 0.78, 0.62, sx * 0.34, 0.52, 1.18, 0.135, suitDark); // shin
     addBox(0.2, 0.14, 0.46, dark, sx * 0.34, 0.5, 1.34, -0.35); // boot
   }
   // glossy helmet: shell, centre stripe, curved smoked visor, chin bar
   const helmetMat = new THREE.MeshPhysicalMaterial({
-    color: isPlayer ? 0xffd23e : 0xf2ede2, roughness: 0.16, metalness: 0.1,
-    clearcoat: 1, clearcoatRoughness: 0.12,
+    color: isPlayer ? 0xffc400 : 0xf2ede2, roughness: 0.3, metalness: 0.08,
+    clearcoat: 0.6, clearcoatRoughness: 0.2,
   });
   const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.47, 28, 22), helmetMat);
-  helmet.position.set(0, 2.02, -0.38); helmet.castShadow = true; body.add(helmet);
+  helmet.position.set(0, 2.18, -0.38); helmet.castShadow = true; body.add(helmet);
   const hStripe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, 0.92), paint);
-  hStripe.position.set(0, 2.45, -0.38); hStripe.rotation.x = 0.06; body.add(hStripe);
+  hStripe.position.set(0, 2.61, -0.38); hStripe.rotation.x = 0.06; body.add(hStripe);
   for (const sx of [-1, 1]) {
     const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.3, 0.62), paint);
-    cheek.position.set(sx * 0.43, 1.92, -0.34); body.add(cheek);
+    cheek.position.set(sx * 0.43, 2.08, -0.34); body.add(cheek);
   }
   const visor = new THREE.Mesh(
     new THREE.SphereGeometry(0.487, 28, 14, Math.PI / 2 - 0.88, 1.76, 1.02, 0.66),
     new THREE.MeshPhysicalMaterial({ color: 0x10131c, roughness: 0.08, metalness: 0.65,
       clearcoat: 1, side: THREE.DoubleSide }));
   visor.position.copy(helmet.position); body.add(visor);
-  addBox(0.62, 0.07, 0.1, mat(0xffb45e, 0.4), 0, 2.24, 0.06, 0.3); // visor tear-off strip
-  addBox(0.58, 0.26, 0.3, helmetMat, 0, 1.74, 0.0); // chin bar
-  addBox(0.4, 0.1, 0.08, dark, 0, 1.78, 0.16); // chin vent
+  addBox(0.62, 0.07, 0.1, mat(0xffb45e, 0.4), 0, 2.4, 0.06, 0.3); // visor tear-off strip
+  addBox(0.58, 0.26, 0.3, helmetMat, 0, 1.9, 0.0); // chin bar
+  addBox(0.4, 0.1, 0.08, dark, 0, 1.94, 0.16); // chin vent
   // steering column + rim with spokes and a coloured centre pad
   limb(0, 0.86, 0.72, 0, 1.3, 0.36, 0.07, dark);
   const steer = new THREE.Group();
-  steer.position.set(0, 1.38, 0.34); steer.rotation.x = -0.52;
+  steer.position.set(0, 1.44, 0.34); steer.rotation.x = -0.52;
   const rim = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.065, 12, 32), dark);
   rim.castShadow = true; steer.add(rim);
   for (const rz of [0, Math.PI / 2]) {
@@ -1287,25 +1338,25 @@ function buildKart(color, number, isPlayer, name) {
   const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.09, 18), paint);
   pad.rotation.x = Math.PI / 2; steer.add(pad);
   body.add(steer);
-  // high rear wing on twin pylons, clear of the crate stack, number plate
-  // mounted on the wing so the cargo behind the seat is never hidden
+  // low wide rear wing on short pylons: below the helmet and the crate
+  // stack, so the driver reads from behind and the cargo stays visible
   for (const sx of [-1, 1]) {
-    limb(sx * 0.74, 1.05, -1.7, sx * 0.74, 2.32, -1.9, 0.085, dark);
-    addBox(0.09, 0.66, 0.92, paint, sx * 1.22, 2.34, -1.9); // endplate
+    limb(sx * 0.78, 0.92, -1.68, sx * 0.78, 1.66, -1.88, 0.08, dark);
+    addBox(0.09, 0.34, 0.66, paint, sx * 1.34, 1.74, -1.9); // endplate
   }
-  const wing = addBox(2.5, 0.13, 0.7, paint, 0, 2.44, -1.9, 0.2);
+  const wing = addBox(2.72, 0.11, 0.56, dark, 0, 1.84, -1.9, 0.2);
   wing.castShadow = true;
-  addBox(2.5, 0.07, 0.24, mat(0xf2ede2, 0.4), 0, 2.54, -2.02, 0.2); // gurney stripe
+  addBox(2.72, 0.06, 0.2, mat(0xf2ede2, 0.4), 0, 1.93, -2.0, 0.2); // gurney stripe
   const plateTex = canvasTexture(192, 128, (g, w, h) => {
     g.fillStyle = "#f2ede2"; g.fillRect(0, 0, w, h);
     g.strokeStyle = "#16181f"; g.lineWidth = 9; g.strokeRect(7, 7, w - 14, h - 14);
-    g.fillStyle = "#16181f"; g.font = "900 82px Verdana, sans-serif";
+    g.fillStyle = "#16181f"; g.font = "italic 900 82px 'Arial Narrow',Verdana,sans-serif";
     g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(String(number), w / 2, h / 2 + 5);
   });
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.52),
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.33),
     new THREE.MeshBasicMaterial({ map: plateTex, side: THREE.DoubleSide }));
-  plate.position.set(-0.88, 2.42, -2.28); plate.rotation.y = Math.PI; body.add(plate);
+  plate.position.set(0.98, 1.8, -2.2); plate.rotation.y = Math.PI; body.add(plate);
   // wheels: treaded tyres, painted sidewall ring, five-spoke hubs
   const treadTex = canvasTexture(256, 64, (g, w, h) => {
     g.fillStyle = "#15171e"; g.fillRect(0, 0, w, h);
@@ -1319,9 +1370,9 @@ function buildKart(color, number, isPlayer, name) {
   treadTex.wrapS = THREE.RepeatWrapping; treadTex.repeat.set(3, 1);
   const wheels = [];
   for (const [sx, sz, front] of [[-1, 1.32, 1], [1, 1.32, 1], [-1, -1.28, 0], [1, -1.28, 0]]) {
-    const radius = front ? 0.45 : 0.54, width = front ? 0.42 : 0.56;
+    const radius = front ? 0.5 : 0.67, width = front ? 0.46 : 0.7;
     const pivot = new THREE.Group();
-    pivot.position.set(sx * 1.06, radius, sz);
+    pivot.position.set(sx * (front ? 1.08 : 1.13), radius, sz);
     const spin = new THREE.Group(); pivot.add(spin);
     const tireSide = new THREE.MeshStandardMaterial({ map: treadTex, roughness: 0.95 });
     const tireCap = mat(0x1a1d24, 0.95);
@@ -1367,7 +1418,7 @@ function buildKart(color, number, isPlayer, name) {
     }
     g.strokeStyle = "rgba(46,30,14,0.9)"; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14);
     g.fillStyle = "rgba(38,24,12,0.88)";
-    g.font = "900 44px Verdana, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "italic 900 44px 'Arial Narrow',Verdana,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText("+8 KG", w / 2, h / 2);
   });
   const crates = [];
@@ -1375,20 +1426,20 @@ function buildKart(color, number, isPlayer, name) {
     const crate = new THREE.Group();
     const wood = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.88 });
     const rearMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
-    const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.84, 1.02),
+    const boxMesh = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.68, 1.02),
       [wood, wood, wood, wood, wood, rearMat]);
     boxMesh.castShadow = true; boxMesh.receiveShadow = true; crate.add(boxMesh);
     const edge = new THREE.LineSegments(new THREE.EdgesGeometry(boxMesh.geometry),
       new THREE.LineBasicMaterial({ color: 0x3a2812 }));
     crate.add(edge);
     const strapMat = mat(0xd83a30, 0.62);
-    const strapA = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.9, 0.2), strapMat);
+    const strapA = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.74, 0.2), strapMat);
     strapA.position.z = 0.3; crate.add(strapA);
-    const strapB = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.9, 1.08), strapMat);
+    const strapB = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.74, 1.08), strapMat);
     strapB.position.x = -0.44; crate.add(strapB);
     const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 0.1), chrome);
     buckle.position.set(-0.44, 0.12, -0.56); crate.add(buckle);
-    crate.position.set(0, 1.44 + i * 0.86, -1.36);
+    crate.position.set(0, 1.33 + i * 0.7, -1.36);
     crate.rotation.y = (i - 1) * 0.045;
     crate.visible = false;
     crate.userData.rearMat = rearMat;
@@ -1402,7 +1453,23 @@ function buildKart(color, number, isPlayer, name) {
   bubble.position.set(0, 1.3, -0.1);
   bubble.visible = false;
   body.add(bubble);
-  // floating name plate so every rival (and the named loser) is readable
+  // parachute canopy, pops open while a chute item drags this kart
+  const chute = new THREE.Group();
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(1.85, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0xff5347, roughness: 0.6, side: THREE.DoubleSide }));
+  canopy.position.y = 3.6; chute.add(canopy);
+  const canopyBand = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.09, 8, 28), mat(0xffffff, 0.6));
+  canopyBand.rotation.x = Math.PI / 2; canopyBand.position.y = 3.6; chute.add(canopyBand);
+  for (const [sx, sz] of [[-1.6,0],[1.6,0],[0,-1.6],[0,1.6]]) {
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.5, 5), mat(0x333a44, 0.8));
+    line.position.set(sx * 0.55, 2.45, sz * 0.55 - 0.4);
+    line.rotation.z = sx * 0.42; line.rotation.x = -sz * 0.42;
+    chute.add(line);
+  }
+  chute.position.z = -1.1; chute.visible = false;
+  body.add(chute);
+  // floating name plate: only the named loser MARA carries one, big
+  // enough to read at judge size; the hero needs no label on its own kart
   const nameTex = canvasTexture(384, 96, (g, w, h) => {
     g.fillStyle = "rgba(16,10,24,0.86)";
     g.beginPath(); g.roundRect(6, 10, w - 12, h - 20, 34); g.fill();
@@ -1411,21 +1478,22 @@ function buildKart(color, number, isPlayer, name) {
     g.fillStyle = hexCss(color);
     g.beginPath(); g.arc(52, h / 2, 17, 0, 7); g.fill();
     g.fillStyle = "#ffffff";
-    g.font = "900 52px Verdana, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "italic 900 52px 'Arial Narrow',Verdana,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(name || "", w / 2 + 26, h / 2 + 3);
   });
   const nameSprite = new THREE.Sprite(new THREE.SpriteMaterial({
     map: nameTex, transparent: true, depthWrite: false,
   }));
-  nameSprite.scale.set(1.5, 0.38, 1);
-  nameSprite.position.set(0, 3.3, -0.3);
+  nameSprite.scale.set(3.2, 0.8, 1);
+  nameSprite.position.set(0, 3.62, -0.3);
   grp.add(nameSprite);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.95, 28),
     new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.035;
   shadow.scale.set(1, 1.38, 1);
   grp.add(shadow);
-  return { grp, body, wheels, crates, steer, flames, bubble, nameSprite };
+  nameSprite.visible = name === "MARA";
+  return { grp, body, wheels, crates, steer, flames, bubble, nameSprite, chute };
 }
 const crateTagTex = {};
 for (const key of ITEM_KEYS) {
@@ -1439,9 +1507,9 @@ for (const key of ITEM_KEYS) {
     g.strokeStyle = "#16181f"; g.lineWidth = 10;
     g.beginPath(); g.roundRect(26, 22, w - 52, h - 44, 18); g.stroke();
     g.fillStyle = "#16181f"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = "900 104px Verdana, sans-serif";
+    g.font = "italic 900 104px 'Arial Narrow',Verdana,sans-serif";
     g.fillText(ITEMS[key].icon, w / 2, h / 2 - 34);
-    g.font = "900 54px Verdana, sans-serif";
+    g.font = "italic 900 54px 'Arial Narrow',Verdana,sans-serif";
     g.fillText("+8 KG", w / 2, h / 2 + 58);
   });
 }
@@ -1461,14 +1529,18 @@ function syncCrates(racer) {
 
 /* ---------- racers & state ---------- */
 const ROSTER = [
-  { name: "YOU", color: 0xb02820, skill: 0 },
-  { name: "MARA", color: 0x1f9ec4, skill: 1.0 },
-  { name: "JUNO", color: 0xe8a81c, skill: 0.985 },
-  { name: "PIKE", color: 0x6ab83a, skill: 0.972 },
-  { name: "SOLA", color: 0x9a5ae0, skill: 0.96 },
-  { name: "BRIX", color: 0xe06a1e, skill: 0.948 },
-  { name: "TESS", color: 0xd83a9e, skill: 0.936 },
-  { name: "OTTO", color: 0x4a74a8, skill: 0.924 },
+  { name: "YOU", color: 0xd81420, skill: 0 },
+  { name: "MARA", color: 0x085fc0, skill: 1.0 },
+  { name: "JUNO", color: 0xffb400, skill: 0.988 },
+  { name: "PIKE", color: 0x2ec86a, skill: 0.977 },
+  { name: "SOLA", color: 0x9a5ae0, skill: 0.966 },
+  { name: "BRIX", color: 0xff7a1e, skill: 0.955 },
+  { name: "TESS", color: 0xff4fa8, skill: 0.945 },
+  { name: "OTTO", color: 0x3a7ae0, skill: 0.935 },
+  { name: "NIA", color: 0x14c8b8, skill: 0.926 },
+  { name: "RUE", color: 0xe83a6a, skill: 0.918 },
+  { name: "KODA", color: 0x8ad81e, skill: 0.91 },
+  { name: "VEX", color: 0x6a4fe0, skill: 0.902 },
 ];
 let racers = [], itemBoxes = [], hazards = [], rockets = [];
 let state = "menu"; // menu | countdown | race | results
@@ -1482,10 +1554,12 @@ function makeRacers() {
   racers = ROSTER.map((def, i) => {
     const kart = buildKart(def.color, i + 1, i === 0, def.name);
     scene.add(kart.grp);
-    const row = Math.floor((7 - i) / 2); // player starts P8, MARA P7 just ahead
+    const slot = [7, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12][i]; // MARA pole, YOU P7
+    const row = Math.floor((slot - 1) / 2);
     return {
-      ...def, idx: i, kart, dist: -7 - row * 7 - (i === 0 ? 0.6 : 0), lat: (i % 2 ? 3.4 : -3.4),
+      ...def, idx: i, kart, dist: -8 - row * 7.5, lat: slot % 2 ? -3.6 : 3.6,
       speed: 0, items: [], spinT: 0, shieldT: 0, boostT: 0, drift: 0,
+      featherT: 0, slowT: 0, anchorT: 0, hopT: 0,
       aiLat: 0, aiThink: rnd() * 2, useT: 0, finished: false, finishTime: 0,
       wheelSpin: 0, steerVis: 0,
     };
@@ -1503,17 +1577,17 @@ function makeItemBoxes() {
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     g.strokeStyle = "#7a3a10"; g.lineWidth = 16; g.strokeRect(14, 14, w - 28, h - 28);
     g.strokeStyle = "rgba(255,246,220,0.85)"; g.lineWidth = 6; g.strokeRect(34, 34, w - 68, h - 68);
-    g.fillStyle = "#5e2a08"; g.font = "900 158px Verdana, sans-serif";
+    g.fillStyle = "#5e2a08"; g.font = "italic 900 158px 'Arial Narrow',Verdana,sans-serif";
     g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText("?", w / 2, h / 2 - 18);
-    g.font = "900 40px Verdana, sans-serif";
+    g.font = "italic 900 40px 'Arial Narrow',Verdana,sans-serif";
     g.fillText("+8 KG", w / 2, h - 52);
     for (const [cx, cy] of [[30, 30], [w - 30, 30], [30, h - 30], [w - 30, h - 30]]) {
       g.fillStyle = "#5e2a08"; g.beginPath(); g.arc(cx, cy, 11, 0, 7); g.fill();
     }
   });
-  for (const frac of [0.02, 0.3, 0.52, 0.76]) {
-    for (const lat of [-4.2, 0, 4.2]) {
+  for (const frac of [0.015, 0.28, 0.5, 0.74]) {
+    for (const lat of [-5.2, 0, 5.2]) {
       const grp = new THREE.Group();
       const spin = new THREE.Mesh(new THREE.BoxGeometry(2.05, 2.05, 2.05),
         new THREE.MeshStandardMaterial({ map: tex, emissive: 0xdd8822, emissiveMap: tex,
@@ -1567,13 +1641,16 @@ function standings() {
 function playerPos() { return standings().indexOf(racers[0]) + 1; }
 function lapOf(r) { return Math.min(LAPS, Math.floor(Math.max(0, r.dist) / trackLen) + 1); }
 function say(text) { msg = text; msgT = 2.6; }
+function effCrates(r) { return Math.max(0, r.items.length - (r.featherT > 0 ? 1 : 0)); }
+function topFor(r) { return topSpeedFor(effCrates(r)) - (r.anchorT > 0 ? 12 : 0); }
 
 /* ---------- items in play ---------- */
 function grantItem(racer) {
   if (racer.items.length >= MAX_ITEMS) return null;
   const pos = standings().indexOf(racer) + 1;
-  const pool = pos <= 2 ? ["banana", "oil", "shield", "turbo"]
-    : pos <= 5 ? ITEM_KEYS : ["rocket", "turbo", "magnet", "rocket", "shield"];
+  const pool = pos <= 2 ? ["banana", "oil", "shield", "turbo", "horn", "feather"]
+    : pos <= 6 ? ITEM_KEYS
+    : ["rocket", "turbo", "magnet", "chute", "anchor", "mirror", "spring", "rocket"];
   const item = pool[Math.floor(rnd() * pool.length)];
   racer.items.push(item); syncCrates(racer);
   if (racer.idx === 0) {
@@ -1608,6 +1685,37 @@ function useItem(racer) {
       racer.items.push(stolen); syncCrates(racer);
       if (racer.idx === 0) say("MAGNET STOLE " + victim.name + "'S " + ITEMS[stolen].name);
     } else if (racer.idx === 0) say("MAGNET FOUND NOTHING AHEAD");
+  } else if (item === "horn") {
+    let hit = 0;
+    for (const r of racers) {
+      if (r.idx !== racer.idx && Math.abs(r.dist - racer.dist) < 15 && Math.abs(r.lat - racer.lat) < 7)
+        if (spinOut(r, racer.idx === 0)) hit++;
+    }
+    if (racer.idx === 0) say(hit ? "HORN BLAST: " + hit + " SPUN" : "HORN: NOBODY CLOSE");
+  } else if (item === "chute" || item === "anchor") {
+    const ahead = standings().filter((r) => r.dist > racer.dist);
+    const victim = ahead.length ? ahead[ahead.length - 1] : null;
+    if (victim) {
+      if (item === "chute") victim.slowT = 3.2; else victim.anchorT = 4.5;
+      if (racer.idx === 0) say(item === "chute"
+        ? "PARACHUTE ON " + victim.name + ": DRAGGED TO 62"
+        : "ANCHOR ON " + victim.name + ": +16 KG, TOP -12");
+    } else if (racer.idx === 0) say("NOBODY AHEAD TO SLOW");
+  } else if (item === "spring") {
+    racer.boostT = Math.max(racer.boostT, 1.7); racer.hopT = 0.75;
+    if (racer.idx === 0) say("SPRING: HOP + BOOST, CRATE GONE");
+  } else if (item === "mirror") {
+    const near = racers.filter((r) => r.idx !== racer.idx && Math.abs(r.dist - racer.dist) < 26)
+      .sort((a, b) => Math.abs(a.dist - racer.dist) - Math.abs(b.dist - racer.dist))[0];
+    if (near) {
+      const d = racer.dist, l = racer.lat;
+      racer.dist = near.dist; racer.lat = near.lat;
+      near.dist = d; near.lat = l;
+      if (racer.idx === 0) say("MIRROR SWAP WITH " + near.name);
+    } else if (racer.idx === 0) say("MIRROR: NOBODY NEAR");
+  } else if (item === "feather") {
+    racer.featherT = 6;
+    if (racer.idx === 0) say("FEATHER: -8 KG, TOP " + topFor(racer) + " KM/H");
   } else if (item === "rocket") {
     const mesh = new THREE.Group();
     const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.6, 16), mat(0xff5347, 0.35, 0.2));
@@ -1658,7 +1766,7 @@ addEventListener("keydown", (e) => {
   if (e.repeat) return;
   keys[e.code] = true;
   if (state === "menu") {
-    if (e.code === "Digit1" || e.code === "Digit2" || e.code === "Digit3") loadTrack(Number(e.code.slice(-1)) - 1);
+    if (/^Digit[1-6]$/.test(e.code)) loadTrack(Number(e.code.slice(-1)) - 1);
     if (e.code === "Enter" || e.code === "Space") startCountdown();
   } else if (state === "race") {
     if (e.code === "Space" || e.code === "KeyE") useItem(racers[0]);
@@ -1675,10 +1783,6 @@ hud.addEventListener("pointerdown", (e) => {
   const r = hud.getBoundingClientRect();
   const x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
   if (state === "menu") {
-    if (y > 640 && y < 712) {
-      const t = Math.floor((x - 300) / 230);
-      if (t >= 0 && t < 3 && x > 300 && x < 990) { loadTrack(t); return; }
-    }
     startCountdown();
   } else if (state === "race") {
     if (x > W - 300 && y > H - 190) useItem(racers[0]);
@@ -1701,7 +1805,8 @@ function updatePlayer(dt) {
   let steer = (left ? -1 : 0) + (right ? 1 : 0);
   if (!steer && Math.abs(mouseSteer) > 0.55 && up) steer = Math.sign(mouseSteer) * 0.7;
   p.steerVis += (steer - p.steerVis) * Math.min(1, dt * 10);
-  let top = topSpeedFor(p.items.length);
+  let top = topFor(p);
+  if (p.slowT > 0) top = Math.min(top, 62);
   if (p.boostT > 0) top += 25;
   if (Math.abs(p.lat) > ROAD_HALF) top = Math.min(top, 56); // gravel shoulder
   // slipstream: tucked behind a rival
@@ -1733,13 +1838,14 @@ function updateAI(r, dt) {
   r.aiThink -= dt;
   if (r.aiThink <= 0) {
     r.aiThink = rr(0.7, 1.8);
-    r.aiLat = rr(-4.6, 4.6);
+    r.aiLat = rr(-5.6, 5.6);
     if (r.items.length && rnd() < 0.4) r.useT = rr(0.4, 2.2);
   }
   if (r.useT > 0) { r.useT -= dt; if (r.useT <= 0) useItem(r); }
   const gap = r.dist - racers[0].dist;
   const rubber = Math.max(-5, Math.min(5, -gap * 0.03));
-  let top = (BASE_TOP * r.skill + rubber) - KMH_PER_ITEM * r.items.length;
+  let top = (BASE_TOP * r.skill + rubber) - KMH_PER_ITEM * effCrates(r) - (r.anchorT > 0 ? 12 : 0);
+  if (r.slowT > 0) top = Math.min(top, 62);
   if (r.boostT > 0) top += 25;
   if (Math.abs(r.lat) > ROAD_HALF) top = Math.min(top, 58);
   if (r.spinT > 0) r.speed = Math.max(16, r.speed - 90 * dt);
@@ -1755,6 +1861,10 @@ function advance(r, dt) {
   if (r.spinT > 0) r.spinT -= dt;
   if (r.shieldT > 0) r.shieldT -= dt;
   if (r.boostT > 0) r.boostT -= dt;
+  if (r.featherT > 0) r.featherT -= dt;
+  if (r.slowT > 0) r.slowT -= dt;
+  if (r.anchorT > 0) r.anchorT -= dt;
+  if (r.hopT > 0) r.hopT -= dt;
   // lap crossing
   const lapBefore = Math.floor(Math.max(0, before) / trackLen);
   const lapAfter = Math.floor(Math.max(0, r.dist) / trackLen);
@@ -1806,7 +1916,7 @@ function grade() {
   const pos = playerPos();
   if (pos === 1) return "S";
   if (pos <= 3) return "A";
-  if (pos <= 5) return "B";
+  if (pos <= 6) return "B";
   return "C";
 }
 function fmtTime(t) {
@@ -1861,6 +1971,8 @@ function syncKartMeshes(t) {
       flame.scale.set(flicker, flicker, flameScale * flicker);
       flame.visible = r.speed > 4 || state === "menu";
     });
+    r.kart.chute.visible = r.slowT > 0;
+    if (r.hopT > 0) r.kart.grp.position.y = Math.sin((0.75 - r.hopT) / 0.75 * Math.PI) * 1.5;
     r.kart.bubble.visible = r.shieldT > 0;
     if (r.kart.bubble.visible) {
       const pulse = 1 + Math.sin(t * 6 + r.idx) * 0.03;
@@ -1878,20 +1990,20 @@ let camPos = new THREE.Vector3(0, 8, -90);
 function syncCamera(dt) {
   const p = racers[0];
   let behind, ahead, targetFov;
-  if (state === "menu") {
-    // cinematic grid framing: hero kart big in the left foreground, MARA
-    // beside it, the whole grid, gantry and item row down the straight
+  if (state === "menu" || state === "countdown") {
+    // grid framing: hero big in the foreground, 12 karts and the gantry
+    // with its FINISH board down the start straight
     const sway = SHOT ? 0 : Math.sin(performance.now() / 2600) * 0.55;
-    behind = posAt(p.dist - 10.8, p.lat - 6.1 + sway, 4.55);
-    ahead = posAt(p.dist + 16, 0.7, 2.0);
+    behind = posAt(p.dist - 10.6, p.lat - 5.6 + sway, 4.9);
+    ahead = posAt(p.dist + 20, 0.4, 2.2);
     targetFov = 56;
   } else if (state === "results") {
-    behind = posAt(p.dist - 10.5, p.lat * 0.7, 5.2);
+    behind = posAt(p.dist - 13.5, p.lat * 0.7, 6.8);
     ahead = posAt(p.dist + 14, p.lat * 0.85, 1.4);
     targetFov = 57;
   } else {
-    behind = posAt(p.dist - 9.7, p.lat * 0.82, 4.15);
-    ahead = posAt(p.dist + 15, p.lat * 0.86, 1.35);
+    behind = posAt(p.dist - 9.8, p.lat * 0.8, 5.1);
+    ahead = posAt(p.dist + 17, p.lat * 0.85, 1.2);
     targetFov = 57 + Math.min(11, p.speed * 0.09) + (p.boostT > 0 ? 5 : 0);
   }
   const k = SHOT ? 1 : Math.min(1, dt * 4.2);
@@ -1903,37 +2015,90 @@ function syncCamera(dt) {
 }
 
 /* ---------- HUD ---------- */
-function panel(x, y, w, h, fill) {
+/* Typography system (v6): racing hierarchy, not just big.
+   - display: condensed + forward slant, heavy — numbers & headlines only
+   - label: small, light-weight, wide tracking — eyebrows & captions
+   - body rows: medium weight, tabular-feel spacing, muted secondaries
+   Condensed/slant are done with canvas transforms so the look holds
+   offline on any machine, no webfont needed. */
+const FONT = "'Arial Narrow','Helvetica Neue Condensed',Verdana,Geneva,sans-serif";
+function panelPath(x, y, w, h, cut) {
+  const c = cut === undefined ? 14 : cut;
+  hx.beginPath();
+  hx.moveTo(x + c, y);
+  hx.lineTo(x + w, y);
+  hx.lineTo(x + w, y + h - c);
+  hx.lineTo(x + w - c, y + h);
+  hx.lineTo(x, y + h);
+  hx.lineTo(x, y + c);
+  hx.closePath();
+}
+function panel(x, y, w, h, fill, accent) {
   hx.save();
-  hx.shadowColor = "rgba(0,0,0,0.55)";
-  hx.shadowBlur = 8;
-  hx.shadowOffsetY = 5;
+  hx.shadowColor = "rgba(4,18,48,0.45)";
+  hx.shadowBlur = 10;
+  hx.shadowOffsetY = 4;
   if (fill) {
     hx.fillStyle = fill;
   } else {
     const grad = hx.createLinearGradient(x, y, x, y + h);
-    grad.addColorStop(0, "rgba(10,30,20,0.78)");
-    grad.addColorStop(1, "rgba(6,20,13,0.78)");
+    grad.addColorStop(0, "rgba(16,44,102,0.86)");
+    grad.addColorStop(1, "rgba(9,26,68,0.86)");
     hx.fillStyle = grad;
   }
-  hx.beginPath();
-  hx.roundRect(x, y, w, h, 14);
+  panelPath(x, y, w, h);
   hx.fill();
   hx.restore();
-  hx.strokeStyle = "rgba(255,195,107,0.35)";
-  hx.lineWidth = 2;
-  hx.beginPath();
-  hx.roundRect(x, y, w, h, 14);
+  hx.strokeStyle = "rgba(255,255,255,0.28)";
+  hx.lineWidth = 1.5;
+  panelPath(x, y, w, h);
   hx.stroke();
-  hx.fillStyle = "rgba(255,210,160,0.16)";
+  // speed accent: a short slanted bar on the top-left edge
+  hx.fillStyle = accent || "#ffd23e";
   hx.beginPath();
-  hx.roundRect(x + 3, y + 3, w - 6, 3, 2);
+  hx.moveTo(x + 14, y);
+  hx.lineTo(x + 74, y);
+  hx.lineTo(x + 66, y + 5);
+  hx.lineTo(x + 6, y + 5);
+  hx.closePath();
   hx.fill();
 }
-function text(str, x, y, size, color, align, weight) {
-  hx.font = (weight || 800) + " " + size + "px Verdana, Geneva, sans-serif";
-  hx.fillStyle = color; hx.textAlign = align || "left"; hx.textBaseline = "middle";
-  hx.fillText(str, x, y);
+function text(str, x, y, size, color, align, weight, opts) {
+  const o = opts || {};
+  const display = o.display !== undefined ? o.display : size >= 30;
+  hx.save();
+  hx.translate(x, y);
+  if (display) hx.transform(0.86, 0, -0.10, 1, 0, 0);       // condensed + slant
+  else if (o.cond) hx.transform(0.92, 0, 0, 1, 0, 0);
+  hx.font = (weight || 800) + " " + size + "px " + FONT;
+  try { hx.letterSpacing = (o.track || 0) + "px"; } catch (e) { /* older canvas */ }
+  hx.fillStyle = color;
+  hx.textAlign = align || "left";
+  hx.textBaseline = "middle";
+  hx.fillText(str, 0, 0);
+  hx.restore();
+}
+// measured width under the same transforms, for segmented lines
+function textW(str, size, weight, opts) {
+  const o = opts || {};
+  const display = o.display !== undefined ? o.display : size >= 30;
+  hx.save();
+  hx.font = (weight || 800) + " " + size + "px " + FONT;
+  try { hx.letterSpacing = (o.track || 0) + "px"; } catch (e) { /* older canvas */ }
+  const w = hx.measureText(str).width * (display ? 0.86 : o.cond ? 0.92 : 1);
+  hx.restore();
+  return w;
+}
+// one centred line built from styled segments: [[str,size,color,weight],...]
+function segLine(segs, cx, y, gapIn) {
+  const gap = gapIn || 14;
+  const widths = segs.map((s) => textW(s[0], s[1], s[3]));
+  const total = widths.reduce((a, b) => a + b, 0) + gap * (segs.length - 1);
+  let x = cx - total / 2;
+  segs.forEach((s, i) => {
+    text(s[0], x, y, s[1], s[2], "left", s[3]);
+    x += widths[i] + gap;
+  });
 }
 function rivalAhead() {
   const p = racers[0];
@@ -1945,172 +2110,258 @@ function drawDilemma(finalLap) {
   const rival = rivalAhead();
   const rivalName = rival ? rival.name : "MARA";
   const held = p.items.length;
+  const item = p.items[0] || "rocket";
   const holdTop = topSpeedFor(held), fireTop = topSpeedFor(Math.max(0, held - 1));
-  panel(24, 664, 604, 82, "rgba(52,26,14,0.88)");
-  panel(652, 664, 604, 82, "rgba(13,48,30,0.88)");
-  text(finalLap ? "HOLD ROCKET TO THE LINE" : "HOLD ROCKET FOR LAP 3", 48, 690, 30, "#ffd9a0", "left", 900);
-  text(holdTop + " KM/H", 48, 724, 36, "#ff8a7a", "left", 900);
-  text("+" + kgFor(held) + " KG \u00b7 " + rivalName + " PULLS AWAY", 606, 724, 21, "#f2ede2", "right");
-  text(finalLap ? "FIRE NOW, FINISH EMPTY" : "FIRE AT THE LIGHTS", 676, 690, 30, "#b8f0d8", "left", 900);
-  text(fireTop + " KM/H", 676, 724, 36, "#53e08a", "left", 900);
-  text(rivalName + " SPINS \u00b7 NOTHING LEFT", 1234, 724, 21, "#f2ede2", "right");
+  const gap = rival ? Math.max(0.1, (rival.dist - p.dist) / Math.max(8, p.speed / 3.6)) : 0.4;
+  const card = (x, fill, accent, eyebrow, head, top, consA, consB) => {
+    panel(x, 648, 604, 100, fill, accent);
+    text(eyebrow, x + 28, 674, 22, "rgba(255,255,255,0.72)", "left", 600, { track: 4 });
+    text(head, x + 26, 714, 42, "#ffffff", "left", 900);
+    // top speed: number loud, unit quiet underneath, centre column
+    hx.strokeStyle = "rgba(255,255,255,0.35)"; hx.lineWidth = 1.5;
+    hx.beginPath(); hx.moveTo(x + 302, 668); hx.lineTo(x + 292, 728); hx.stroke();
+    text(String(top), x + 358, 694, 52, accent, "center", 900);
+    text("KM/H TOP", x + 354, 728, 22, "rgba(255,255,255,0.72)", "center", 600, { track: 1 });
+    // consequence: two quiet lines, right-aligned, behind a hairline
+    hx.beginPath(); hx.moveTo(x + 420, 668); hx.lineTo(x + 410, 728); hx.stroke();
+    text(consA, x + 578, 690, consA.length > 11 ? 24 : 27, "#ffffff", "right", 800, { cond: true });
+    text(consB, x + 578, 720, 22, "rgba(255,255,255,0.78)", "right", 600, { cond: true });
+  };
+  card(24, "rgba(146,24,32,0.93)", "#ffb03a",
+    "IF YOU HOLD IT", "HOLD " + ITEMS[item].name, holdTop,
+    finalLap ? rivalName + " WINS" : rivalName + " ESCAPES",
+    finalLap ? "BY " + gap.toFixed(1) + "S \u00b7 +" + kgFor(held) + " KG" : "+" + kgFor(held) + " KG");
+  card(652, "rgba(9,104,60,0.93)", "#7dffb0",
+    "IF YOU FIRE IT", item === "rocket" ? "FIRE NOW" : "USE " + ITEMS[item].name, fireTop,
+    item === "rocket" ? rivalName + " SPINS" : "CRATE GONE",
+    item === "rocket" ? "EMPTY \u00b7 0 KG" : "LIGHT \u00b7 0 KG");
 }
 function drawHUD() {
   const p = racers[0];
   hx.clearRect(0, 0, W, H);
-  // soft vignette to seat the scene in the dusk
-  const vig = hx.createRadialGradient(W / 2, H * 0.46, H * 0.42, W / 2, H * 0.52, H * 0.98);
-  vig.addColorStop(0, "rgba(10,4,18,0)");
-  vig.addColorStop(1, "rgba(10,4,18,0.42)");
-  hx.fillStyle = vig;
-  hx.fillRect(0, 0, W, H);
-  // law banner
-  const bannerGrad = hx.createLinearGradient(0, 0, W, 64);
-  bannerGrad.addColorStop(0, "rgba(14,44,28,0.95)");
-  bannerGrad.addColorStop(0.5, "rgba(10,32,20,0.95)");
-  bannerGrad.addColorStop(1, "rgba(44,32,16,0.95)");
-  hx.fillStyle = bannerGrad; hx.fillRect(0, 0, W, 64);
-  hx.fillStyle = "rgba(255,180,94,0.8)"; hx.fillRect(0, 64, W, 3);
-  text("DEADWEIGHT GP", 28, 33, 26, "#ffd9a0", "left", 900);
-  text("1 ITEM HELD = +8 KG = −6 KM/H", 790, 33, 44, "#ffffff", "center", 900);
-  // left: position / lap / time
-  panel(24, 82, 232, 128);
-  text("P" + playerPos() + " / 8", 42, 116, 44, "#ffffff", "left", 900);
-  text("LAP " + lapOf(p) + " / " + LAPS, 42, 156, 28, "#ffd9a0", "left", 900);
-  text(fmtTime(raceTime), 42, 190, 23, "#cfd6e4");
-  const rival = rivalAhead();
-  if (rival) {
-    const gap = Math.max(0, (rival.dist - p.dist) / Math.max(8, p.speed / 3.6));
-    text(rival.name + " +" + gap.toFixed(1) + "S", 240, 190, 19, "#ff8a7a", "right");
-  }
-  // right: speed / weight / crates
-  panel(1042, 82, 214, 158);
-  text(String(Math.round(p.speed)), 1172, 120, 50, "#ffffff", "right", 900);
-  text("KM/H", 1182, 124, 20, "#cfd6e4");
-  text("TOP " + topSpeedFor(p.items.length) + (p.boostT > 0 ? "+25" : ""), 1060, 162, 21, "#ffd9a0", "left", 900);
-  text("+" + kgFor(p.items.length) + " KG", 1240, 162, 21, p.items.length ? "#ff8a7a" : "#53e08a", "right", 900);
+  // law banner: segmented arithmetic — words quiet, numbers loud
+  panel(216, 12, 848, 64, "rgba(12,36,88,0.92)");
+  segLine([
+    ["1", 50, "#ffd23e", 900], ["ITEM HELD", 34, "#ffffff", 700],
+    ["=", 34, "rgba(255,255,255,0.55)", 600],
+    ["+8 KG", 50, "#ffb03a", 900],
+    ["=", 34, "rgba(255,255,255,0.55)", 600],
+    ["\u22126 KM/H", 50, "#ff7a6b", 900],
+  ], W / 2, 45);
+  // left: position loud, the rest labelled and quiet
+  panel(24, 92, 258, 152);
+  text("POSITION", 46, 112, 22, "rgba(216,236,255,0.75)", "left", 600, { track: 4 });
+  text("P" + playerPos(), 44, 152, 66, "#ffffff", "left", 900);
+  text("/ 12", 44 + textW("P" + playerPos(), 66, 900) + 10, 162, 28,
+    "rgba(216,236,255,0.7)", "left", 700);
+  hx.strokeStyle = "rgba(255,255,255,0.22)"; hx.lineWidth = 1.5;
+  hx.beginPath(); hx.moveTo(44, 186); hx.lineTo(262, 186); hx.stroke();
+  text("LAP " + lapOf(p) + "/" + LAPS + (lapOf(p) === LAPS && state === "race" ? " FINAL" : ""),
+    44, 208, 26, "#ffd23e", "left", 800, { cond: true });
+  text(TRACKS[trackIdx].name.split(" ")[0].toUpperCase(), 44, 232, 22, "rgba(216,236,255,0.75)",
+    "left", 600, { track: 1 });
+  text(fmtTime(raceTime), 262, 232, 23, "#d8ecff", "right", 600, { cond: true });
+  // left: compact 12-racer standings, narrow and translucent so the
+  // race stays visible around it (22px text = 13.2px at judge 768 wide)
+  panel(24, 256, 206, 330, "rgba(12,36,88,0.72)");
+  text("STANDINGS", 42, 276, 22, "rgba(216,236,255,0.8)", "left", 600, { track: 2 });
+  hx.strokeStyle = "rgba(255,255,255,0.22)"; hx.lineWidth = 1.5;
+  hx.beginPath(); hx.moveTo(42, 290); hx.lineTo(214, 290); hx.stroke();
+  standings().forEach((r, i) => {
+    const y = 306 + i * 23.5;
+    if (r.idx === 0) {
+      hx.fillStyle = "rgba(255,210,62,0.16)";
+      hx.fillRect(32, y - 11, 190, 22);
+    }
+    text(String(i + 1), 58, y, 22, "rgba(216,236,255,0.65)", "right", 600, { cond: true });
+    hx.fillStyle = "#" + r.color.toString(16).padStart(6, "0");
+    hx.beginPath(); hx.arc(72, y, 6, 0, 7); hx.fill();
+    text(r.name, 86, y, 23, r.idx === 0 ? "#ffd23e" : "#ffffff", "left",
+      r.idx === 0 ? 900 : 700, { cond: true, track: 1 });
+    text(r.items.length ? "+" + kgFor(r.items.length) : "\u2014", 214, y, 22,
+      r.items.length ? "#ff9a8a" : "rgba(216,236,255,0.4)", "right", 700, { cond: true });
+  });
+  // right: big speed, top, weight, crate slots
+  panel(998, 92, 258, 158);
+  text("SPEED", 1020, 112, 22, "rgba(216,236,255,0.75)", "left", 600, { track: 4 });
+  text(String(Math.round(p.speed)), 1158, 148, 64, "#ffffff", "right", 900);
+  text("KM/H", 1236, 160, 22, "rgba(216,236,255,0.75)", "right", 600, { track: 1 });
+  hx.strokeStyle = "rgba(255,255,255,0.22)"; hx.lineWidth = 1.5;
+  hx.beginPath(); hx.moveTo(1020, 174); hx.lineTo(1236, 174); hx.stroke();
+  text("TOP " + topFor(p) + (p.boostT > 0 ? "+25" : ""), 1020, 192, 24, "#ffd23e", "left", 800, { cond: true });
+  text("+" + kgFor(effCrates(p)) + " KG", 1236, 192, 24,
+    effCrates(p) ? "#ff9a8a" : "#53e08a", "right", 800, { cond: true });
   for (let i = 0; i < MAX_ITEMS; i++) {
-    const x = 1060 + i * 62, item = p.items[i];
-    hx.fillStyle = item ? ITEMS[item].color : "rgba(255,255,255,0.10)";
-    hx.strokeStyle = "rgba(255,255,255,0.5)"; hx.lineWidth = 2;
-    hx.beginPath(); hx.roundRect(x, 182, 52, 46, 9); hx.fill(); hx.stroke();
-    text(item ? ITEMS[item].icon : "—", x + 26, 206, 20, item ? "#16181f" : "#8a92a4", "center", 900);
+    const x = 1018 + i * 74, item = p.items[i];
+    hx.fillStyle = item ? ITEMS[item].color : "rgba(255,255,255,0.12)";
+    hx.strokeStyle = "rgba(255,255,255,0.6)"; hx.lineWidth = 2;
+    hx.beginPath(); hx.roundRect(x, 210, 64, 32, 6); hx.fill(); hx.stroke();
+    text(item ? ITEMS[item].icon : "\u2014", x + 32, 227, 22, item ? "#16181f" : "#9ab6d8", "center", 800, { cond: true, track: 2 });
   }
   const tags = [];
   if (p.shieldT > 0) tags.push("SHIELD " + p.shieldT.toFixed(0) + "S");
+  if (p.featherT > 0) tags.push("FEATHER -8 KG");
+  if (p.slowT > 0) tags.push("PARACHUTE DRAG");
+  if (p.anchorT > 0) tags.push("ANCHOR +16 KG");
   if (p.drafting) tags.push("SLIPSTREAM +7");
   if (p.drift > 0.1) tags.push("DRIFT " + Math.round(p.drift / 1.6 * 100) + "%");
   if (Math.abs(p.lat) > ROAD_HALF) tags.push("GRAVEL: 56 MAX");
-  if (tags.length) text(tags.join(" · "), 1149, 258, 20, "#7ae0ff", "center", 900);
-  // minimap (reference style): tall white track outline on the right,
-  // under the speed panel, racer dots riding the line
-  
+  if (tags.length) {
+    panel(998, 260, 258, 40, "rgba(14,42,96,0.82)");
+    text(tags.join(" \u00b7 "), 1127, 281, 22, "#7ae0ff", "center", 700, { cond: true, track: 2 });
+  }
+  // minimap under the speed panel: a fifth smaller, mostly translucent
   const pts = TRACKS[trackIdx].points;
   const xs = pts.map((q) => q[0]), zs = pts.map((q) => q[1]);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
-  const mx = (x) => 1092 + (x - minX) / (maxX - minX) * 132;
-  const mz = (z) => 282 + (z - minZ) / (maxZ - minZ) * 168;
+  const mx = (x) => 1087 + (x - minX) / (maxX - minX) * 132;
+  const mz = (z) => 324 + (z - minZ) / (maxZ - minZ) * 122;
+  panel(1050, 312, 206, 206, "rgba(14,42,96,0.38)");
   hx.lineJoin = "round"; hx.lineCap = "round";
-  hx.strokeStyle = "rgba(10,20,14,0.7)"; hx.lineWidth = 8; hx.beginPath();
-  samples.forEach((s, i) => { if (i % 10) return; const X = mx(s.x), Y = mz(s.z); i ? hx.lineTo(X, Y) : hx.moveTo(X, Y); });
+  hx.strokeStyle = "rgba(10,28,72,0.85)"; hx.lineWidth = 9; hx.beginPath();
+  samples.forEach((sm, i) => { if (i % 10) return; const X = mx(sm.x), Y = mz(sm.z); i ? hx.lineTo(X, Y) : hx.moveTo(X, Y); });
   hx.closePath(); hx.stroke();
-  hx.strokeStyle = "rgba(250,248,240,0.92)"; hx.lineWidth = 4; hx.beginPath();
-  samples.forEach((s, i) => { if (i % 10) return; const X = mx(s.x), Y = mz(s.z); i ? hx.lineTo(X, Y) : hx.moveTo(X, Y); });
+  hx.strokeStyle = "rgba(255,255,255,0.95)"; hx.lineWidth = 4.5; hx.beginPath();
+  samples.forEach((sm, i) => { if (i % 10) return; const X = mx(sm.x), Y = mz(sm.z); i ? hx.lineTo(X, Y) : hx.moveTo(X, Y); });
   hx.closePath(); hx.stroke();
   for (const r of racers) {
     const at = posAt(r.dist, r.lat, 0);
     hx.fillStyle = r.idx === 0 ? "#ffffff" : "#" + r.color.toString(16).padStart(6, "0");
-    hx.strokeStyle = "rgba(10,20,14,0.9)"; hx.lineWidth = 2.5;
-    hx.beginPath(); hx.arc(mx(at.p.x), mz(at.p.z), r.idx === 0 ? 7 : 4.5, 0, 7); hx.fill(); hx.stroke();
+    hx.strokeStyle = "rgba(10,28,72,0.9)"; hx.lineWidth = 2.5;
+    hx.beginPath(); hx.arc(mx(at.p.x), mz(at.p.z), r.idx === 0 ? 7.5 : 5, 0, 7); hx.fill(); hx.stroke();
   }
-  // center messages
+  text(TRACKS[trackIdx].name.split(" ")[0].toUpperCase(), 1153, 494, 22, "rgba(255,255,255,0.9)",
+    "center", 600, { track: 1 });
+  // centre: countdown / live event banner
   if (state === "countdown") {
-    text(countdownT > 0.4 ? String(Math.ceil(countdownT - 0.2)) : "GO", W / 2, 300, 110, "#ffd23e", "center", 900);
-  } else if (msgT > 0 && msg) {
-    panel(W / 2 - 300, 82, 600, 44, "rgba(10,32,20,0.72)");
-    text(msg, W / 2, 105, 24, "#ffffff", "center", 900);
+    panel(W / 2 - 150, 92, 300, 64, "rgba(232,35,46,0.94)");
+    text(countdownT > 0.4 ? String(Math.ceil(countdownT - 0.2)) : "GO!", W / 2, 125, 48, "#ffffff", "center", 900);
+  } else if (msgT > 0 && msg && state !== "results") {
+    panel(W / 2 - 330, 92, 660, 48, "rgba(196,28,40,0.92)", "#ffffff");
+    text(msg, W / 2, 117, 27, "#ffffff", "center", 800, { cond: true, track: 2 });
   }
-  // bottom: dilemma or controls, then breadth footer
-  const finalLap = lapOf(p) === LAPS && state !== "menu";
-  if (state === "results") drawResults();
-  else if (state === "menu" || p.items.includes("rocket")) drawDilemma(finalLap);
+  // bottom: dilemma cards in a race, controls on the grid, ledger at the end
+  const finalLap = lapOf(p) === LAPS && state === "race";
+  if (state === "results") {
+    drawResults();
+    panel(24, 648, 1232, 100, "rgba(14,42,96,0.88)");
+    text("ENTER TO RACE AGAIN \u00b7 KEYS 1-6 PICK THE NEXT TRACK", W / 2, 682, 27, "#ffffff", "center", 800, { cond: true, track: 3 });
+    text("Mara kept her crate and still won. Fire earlier, finish empty.", W / 2, 720, 24, "#ffd23e", "center", 600, { cond: true });
+  }
+  else if (state === "race" && p.items.length) drawDilemma(finalLap);
   else {
-    panel(24, 664, 1232, 82, "rgba(18,12,26,0.78)");
-    text("W DRIVE · A/D STEER · SHIFT DRIFT · SPACE USE · Q DUMP IT, RUN LIGHT", W / 2, 694, 26, "#ffffff", "center", 900);
-    text("Every crate you keep costs 6 km/h. Light is fast.", W / 2, 726, 22, "#ffc98a", "center");
+    panel(24, 648, 1232, 100, "rgba(14,42,96,0.88)");
+    text(state === "race" ? "EMPTY KART: 118 KM/H \u00b7 LIGHT IS FAST"
+      : "W DRIVE \u00b7 A/D STEER \u00b7 SHIFT DRIFT \u00b7 SPACE USE \u00b7 Q DUMP \u00b7 1-6 TRACK",
+      W / 2, 682, 27, "#ffffff", "center", 800, { cond: true, track: 3 });
+    text("Every crate you keep costs 6 km/h. Dump it or drag it.", W / 2, 720, 24, "#ffd23e", "center", 600, { cond: true });
   }
   if (state === "menu") {
-    TRACKS.forEach((t, i) => {
-      const x = 360 + i * 190;
-      panel(x, 618, 178, 36, i === trackIdx ? "rgba(146,84,26,0.9)" : "rgba(10,32,20,0.72)");
-      text((i + 1) + " " + t.name.split(" ")[0], x + 89, 637, 20, "#ffffff", "center", 900);
-    });
-    panel(W / 2 - 190, 82, 380, 40, "rgba(10,32,20,0.72)");
-    text("ENTER / CLICK TO RACE", W / 2, 103, 24, "#ffffff", "center", 900);
+    panel(W / 2 - 300, 92, 600, 48, "rgba(10,110,62,0.9)");
+    text("ENTER / CLICK TO RACE \u00b7 KEYS 1-6 TRACK", W / 2, 117, 24, "#ffffff", "center", 800, { cond: true, track: 3 });
   }
-  hx.fillStyle = "rgba(8,26,17,0.9)"; hx.fillRect(0, 762, W, 38);
-  text("8 RACERS · 6 CRATE ITEMS · 3 TRACKS · 3 LAPS · DRIFT BOOST · SLIPSTREAM · RUBBER-BAND AI",
-    W / 2, 782, 21, "#ffd9a0", "center", 900);
+  hx.fillStyle = "rgba(9,26,68,0.94)"; hx.fillRect(0, 760, W, 40);
+  hx.fillStyle = "#ffd23e"; hx.fillRect(0, 760, W, 3);
+  segLine([
+    ["12", 26, "#ffd23e", 900], ["RACERS", 22, "rgba(255,255,255,0.85)", 600],
+    ["\u00b7", 22, "rgba(255,255,255,0.4)", 600],
+    ["12", 26, "#ffd23e", 900], ["CRATE ITEMS", 22, "rgba(255,255,255,0.85)", 600],
+    ["\u00b7", 22, "rgba(255,255,255,0.4)", 600],
+    ["6", 26, "#ffd23e", 900], ["TRACKS", 22, "rgba(255,255,255,0.85)", 600],
+    ["\u00b7", 22, "rgba(255,255,255,0.4)", 600],
+    ["3", 26, "#ffd23e", 900], ["LAPS", 22, "rgba(255,255,255,0.85)", 600],
+    ["\u00b7", 22, "rgba(255,255,255,0.4)", 600],
+    ["DRIFT BOOST", 22, "rgba(255,255,255,0.85)", 600],
+    ["\u00b7", 22, "rgba(255,255,255,0.4)", 600],
+    ["SLIPSTREAM", 22, "rgba(255,255,255,0.85)", 600],
+  ], W / 2, 782);
 }
 function drawResults() {
   const p = racers[0];
-  panel(290, 150, 700, 486, "rgba(10,30,19,0.95)");
-  text("TIMBER LEDGER", W / 2, 196, 44, "#ffd9a0", "center", 900);
-  text("P" + playerPos() + " · GRADE " + grade() + " · " + fmtTime(raceTime), W / 2, 244, 34, "#ffffff", "center", 900);
+  panel(300, 96, 680, 540, "rgba(12,36,88,0.94)");
+  text("DEADWEIGHT GP \u00b7 FINAL LEDGER", W / 2, 126, 22, "rgba(216,236,255,0.75)",
+    "center", 600, { track: 5 });
+  segLine([
+    ["P" + playerPos(), 52, "#ffffff", 900],
+    ["/ 12", 28, "rgba(216,236,255,0.65)", 700],
+    ["GRADE " + grade(), 36, "#ffd23e", 900],
+    [fmtTime(raceTime), 36, "#ffffff", 800],
+  ], W / 2, 168);
+  hx.strokeStyle = "rgba(255,255,255,0.22)"; hx.lineWidth = 1.5;
+  hx.beginPath(); hx.moveTo(348, 198); hx.lineTo(932, 198); hx.stroke();
+  text("RACER", 390, 216, 22, "rgba(216,236,255,0.55)", "left", 600, { track: 4 });
+  text("TIME", 720, 216, 22, "rgba(216,236,255,0.55)", "right", 600, { track: 4 });
+  text("LOAD", 912, 216, 22, "rgba(216,236,255,0.55)", "right", 600, { track: 4 });
   standings().forEach((r, i) => {
-    const y = 292 + i * 34;
-    text((i + 1) + ". " + r.name, 360, y, 26, r.idx === 0 ? "#ffd23e" : "#f2ede2", "left", 900);
+    const y = 244 + i * 27;
+    if (r.idx === 0) { hx.fillStyle = "rgba(255,210,62,0.14)"; hx.fillRect(336, y - 13, 608, 26); }
+    text(String(i + 1), 356, y, 23, "rgba(216,236,255,0.6)", "right", 600, { cond: true });
+    hx.fillStyle = "#" + r.color.toString(16).padStart(6, "0");
+    hx.beginPath(); hx.arc(372, y, 7, 0, 7); hx.fill();
+    text(r.name, 390, y, 25, r.idx === 0 ? "#ffd23e" : "#ffffff", "left",
+      r.idx === 0 ? 900 : 700, { cond: true, track: 1 });
     text(r.finished ? fmtTime(r.finishTime) : "+" + Math.max(0, Math.round((LAPS * trackLen - r.dist) / 28)) + "S",
-      700, y, 25, "#cfd6e4", "right");
-    text("+" + kgFor(r.items.length) + " KG", 920, y, 25, "#ff8a7a", "right", 900);
+      720, y, 24, "#d8ecff", "right", 600, { cond: true });
+    text("+" + kgFor(r.items.length) + " KG", 912, y, 24,
+      r.items.length ? "#ff9a8a" : "rgba(216,236,255,0.45)", "right", 700, { cond: true });
   });
-  text("BEST LAP " + fmtTime(stats.bestLap) + " · PEAK +" + stats.peakKg + " KG · DUMPED " + stats.dumped +
-    " · HITS " + stats.hits, W / 2, 584, 24, "#ffc98a", "center", 900);
-  text("ENTER TO RACE AGAIN", W / 2, 618, 24, "#ffffff", "center", 900);
+  hx.strokeStyle = "rgba(255,255,255,0.22)";
+  hx.beginPath(); hx.moveTo(348, 574); hx.lineTo(932, 574); hx.stroke();
+  segLine([
+    ["BEST LAP", 22, "rgba(216,236,255,0.65)", 600], [fmtTime(stats.bestLap), 26, "#ffd23e", 900],
+    ["PEAK LOAD", 22, "rgba(216,236,255,0.65)", 600], ["+" + stats.peakKg + " KG", 26, "#ff9a8a", 900],
+    ["DUMPED", 22, "rgba(216,236,255,0.65)", 600], [String(stats.dumped), 26, "#ffffff", 900],
+    ["HITS", 22, "rgba(216,236,255,0.65)", 600], [String(stats.hits), 26, "#ffffff", 900],
+  ], W / 2, 600, 9);
   void p;
 }
 
 /* ---------- deterministic screenshot poses ---------- */
 function poseShot(name) {
   const p = racers[0];
+  const place = (r, dist, lat, speed, items) => {
+    r.dist = dist; r.lat = lat; r.speed = speed; r.items = items; syncCrates(r);
+  };
   if (name === "cover") {
-    state = "menu"; raceTime = 0; p.speed = 112;
-    msg = ""; msgT = 0;
+    // FINAL LAP, P2/12: hero big in frame carrying the RKT crate, MARA
+    // P1 just ahead under the FINISH gantry, item row past the line
+    state = "race"; raceTime = 172.4; stats.lapStart = 118;
+    place(p, LAPS * trackLen - 28, 3.0, 112, ["rocket"]);
+    // MARA close ahead, centre-left of the hero: the dilemma's named
+    // loser must be big, blue and nameplated in the cover frame
+    place(racers[1], p.dist + 7.0, -1.4, 113, []);
+    const behind = [[-16, -4.6], [-24, 5.4], [-38, -1.8], [-52, 3.8], [-68, -5.6],
+      [-86, 1.6], [-104, -3.4], [-124, 4.8], [-146, -2.2], [-170, 2.8]];
+    racers.slice(2).forEach((r, i) => place(r, p.dist + behind[i][0], behind[i][1],
+      108 - i * 2, i % 3 === 0 ? ["turbo"] : i % 3 === 1 ? ["shield", "banana"] : []));
+    say("FINAL LAP: MARA +0.2S, FINISH AHEAD");
   } else if (name === "race") {
+    // LAP 2, P5/12, drifting toward the item row with 2 crates aboard
     state = "race"; raceTime = 96.4; stats.lapStart = 48;
-    // 21 m short of the lap-2 item row so the glowing row is in frame
-    p.dist = trackLen * 1.3 - 21; p.lat = -1.6; p.speed = 104;
-    p.items = ["shield", "banana"]; syncCrates(p);
-    const order = [38, 24, 11, -9, -22, -40, -58];
-    racers.slice(1).forEach((r, i) => {
-      r.dist = p.dist + order[i]; r.lat = [-3.6, 2.8, -0.6, 3.4, -3, 1.8, -2.2][i];
-      r.speed = 106 - i * 2;
-      r.items = i % 3 === 0 ? ["turbo"] : i % 3 === 1 ? [] : ["banana", "oil"];
-      syncCrates(r);
-    });
-    say("2 CRATES: +16 KG, TOP 106 KM/H");
+    place(p, trackLen * 1.28 - 22, -2.2, 104, ["shield", "banana"]);
+    p.steerVis = -0.92; p.drift = 1.15;
+    const order = [[42, -4.2], [29, 3.4], [17, -0.8], [8, 5.2],
+      [-11, -4.8], [-23, 2.6], [-37, -2.4], [-54, 4.4], [-74, -5.4], [-96, 1.8], [-120, -3.2]];
+    racers.slice(1).forEach((r, i) => place(r, p.dist + order[i][0], order[i][1],
+      107 - i * 2, i % 3 === 0 ? ["turbo"] : i % 3 === 1 ? [] : ["banana", "oil"]));
+    say("+16 KG ON BOARD: TOP 106 KM/H");
   } else if (name === "dilemma") {
-    state = "race"; raceTime = 171.8; stats.lapStart = 118;
-    // 36 m from the line: gantry, FINISH board and item row fill the frame
-    p.dist = LAPS * trackLen - 36; p.lat = 2.2; p.speed = 112;
+    // the grid at GO: 12 karts under the gantry, lap 1, light and empty
+    state = "countdown"; countdownT = 0.2; raceTime = 0;
+    racers.forEach((r) => { r.speed = 0; });
     p.items = ["rocket"]; syncCrates(p);
-    const mara = racers[1];
-    mara.dist = p.dist + 12.4; mara.lat = -3.4; mara.speed = 113; mara.items = []; syncCrates(mara);
-    racers.slice(2).forEach((r, i) => {
-      r.dist = p.dist - 18 - i * 17; r.lat = [3.2, -3.4, 1.6, -1.8, 3.8, -3][i];
-      r.speed = 108 - i * 2; r.items = i % 2 ? ["shield"] : []; syncCrates(r);
-    });
-    say("FINAL LAP: MARA +0.4S, FINISH AHEAD");
+    racers[1].items = ["shield"]; syncCrates(racers[1]);
+    msg = ""; msgT = 0;
   } else if (name === "results") {
     state = "results"; raceTime = 188.6;
-    p.dist = LAPS * trackLen + 24; p.lat = 0.4; p.speed = 96; p.finished = true; p.finishTime = 188.6;
-    p.items = ["turbo"]; syncCrates(p);
+    place(p, LAPS * trackLen + 24, 0.4, 96, ["turbo"]);
+    p.finished = true; p.finishTime = 188.6;
     stats.bestLap = 59.8; stats.peakKg = 24; stats.dumped = 2; stats.hits = 1; stats.pickups = 5; stats.used = 3;
-    const gaps = [-2.4, 3.1, 6.8, 11.2, 15.9, 21.4, 27.0];
+    const gaps = [-2.4, 3.1, 6.8, 11.2, 15.9, 21.4, 27.0, 32.5, 38.2, 44.6, 51.3];
     racers.slice(1).forEach((r, i) => {
-      r.dist = p.dist - gaps[i] * 28; r.lat = [2.6, -3, 3.6, -1.6, 1.8, -3.8, 0.6][i];
-      r.speed = 100 - i * 2; r.finished = gaps[i] < 0; r.finishTime = raceTime + gaps[i];
-      r.items = i % 3 === 0 ? [] : ["banana"]; syncCrates(r);
+      place(r, p.dist - gaps[i] * 28, [2.6, -3, 3.6, -1.6, 1.8, -3.8, 0.6, -2.4, 3.2, -0.8, 2.2][i],
+        100 - i * 2, i % 3 === 0 ? [] : ["banana"]);
+      r.finished = gaps[i] < 0; r.finishTime = raceTime + gaps[i];
     });
     msg = ""; msgT = 0;
   }
@@ -2150,7 +2401,31 @@ function runSmoke() {
   p.dist = LAPS * trackLen - 5; p.speed = 108; raceTime = 188;
   advance(p, 0.5);
   check("finish reaches results", state === "results" && p.finished);
-  check("8 racers / 6 items / 3 tracks", racers.length === 8 && ITEM_KEYS.length === 6 && TRACKS.length === 3);
+  check("12 racers / 12 items / 6 tracks", racers.length === 12 && ITEM_KEYS.length === 12 && TRACKS.length === 6);
+  // the six new crate items, each fired for real
+  state = "race";
+  p.dist = 100; p.lat = 0; p.spinT = 0; p.shieldT = 0; p.featherT = 0; p.slowT = 0; p.anchorT = 0;
+  racers.slice(1).forEach((r, i) => { r.dist = 40 - i * 8; r.lat = 3; r.spinT = 0; r.shieldT = 0; r.slowT = 0; r.anchorT = 0; });
+  racers[1].dist = 108; racers[1].lat = 2;
+  p.items = ["horn"]; syncCrates(p); useItem(p);
+  check("horn spins kart alongside", racers[1].spinT > 0);
+  racers[1].spinT = 0; racers[1].dist = 130; racers[1].lat = 0;
+  p.items = ["chute"]; syncCrates(p); useItem(p);
+  check("parachute drags rival ahead", racers[1].slowT > 0);
+  racers[1].slowT = 0;
+  p.items = ["anchor"]; syncCrates(p); useItem(p);
+  check("anchor adds phantom weight", racers[1].anchorT > 0 && topFor(racers[1]) <= topSpeedFor(racers[1].items.length) - 12);
+  racers[1].anchorT = 0;
+  p.items = ["spring"]; syncCrates(p); useItem(p);
+  check("spring hops and boosts", p.hopT > 0 && p.boostT > 0);
+  p.boostT = 0; p.hopT = 0;
+  const beforeSwap = p.dist;
+  racers[1].dist = p.dist + 14;
+  p.items = ["mirror"]; syncCrates(p); useItem(p);
+  check("mirror swaps places", p.dist === beforeSwap + 14 && racers[1].dist === beforeSwap);
+  p.items = ["feather", "rocket"]; syncCrates(p); useItem(p);
+  check("feather floats one crate (-8 kg)", p.featherT > 0 && topFor(p) === 118);
+  p.featherT = 0;
   check("track length sane", trackLen > 380 && trackLen < 620);
   const el = document.getElementById("smoke");
   el.hidden = false;

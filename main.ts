@@ -39,9 +39,9 @@ const deadweightManifest = {
   kgPerCrate: 8,
   kmhPerCrate: 6,
   maxCrates: 3,
-  racers: 8,
-  items: 6,
-  tracks: 3,
+  racers: 12,
+  items: 12,
+  tracks: 6,
   laps: 3,
 } as const;
 function auditDeadweightHandIn(outputDir: string): string {
