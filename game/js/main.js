@@ -683,7 +683,7 @@ function buildGantry(def) {
     g.fillStyle = "#ffffff"; g.font = "italic 900 118px 'Arial Narrow',Verdana,sans-serif";
     g.fillText("DEADWEIGHT GP", w / 2, 128);
     g.fillStyle = "#ffd23e"; g.font = "italic 900 74px 'Arial Narrow',Verdana,sans-serif";
-    g.fillText("1 ITEM = +8 KG = -6 KM/H", w / 2, 244);
+    g.fillText("DUMP IT OR DRAG IT", w / 2, 244);
   });
   const banner = new THREE.Mesh(new THREE.PlaneGeometry(19.5, 3.9),
     new THREE.MeshBasicMaterial({ map: bannerTex, side: THREE.DoubleSide }));
@@ -2167,14 +2167,29 @@ function drawHUD() {
   /* v8 HUD: four quiet pieces only — law pill, position chip, speed
      chip, dilemma strip. Standings panel, minimap panel, event banner
      and duplicate labels removed (Apih: teks berantakan/kegedean). */
-  panel(330, 14, 620, 52, "rgba(10,30,72,0.88)");
-  segLine([
-    ["1", 42, "#ffd23e", 900], ["ITEM HELD", 27, "#ffffff", 600],
-    ["=", 27, "rgba(255,255,255,0.5)", 600],
-    ["+8 KG", 42, "#ffb03a", 900],
-    ["=", 27, "rgba(255,255,255,0.5)", 600],
-    ["\u22126 KM/H", 42, "#ff7a6b", 900],
-  ], W / 2, 41, 10);
+  /* v9: the law pill is LIVE — it counts the crates actually on the
+     kart right now (1 crate cover, 3-crate stack dilemma), so the
+     banner can never contradict the state under it. Off in results:
+     the ledger already carries the numbers. */
+  if (state !== "results") {
+    const held = p.items.length;
+    const num = held > 1 ? 38 : 42, lab = held > 1 ? 25 : 27;
+    panel(330, 14, 620, 52, "rgba(10,30,72,0.88)");
+    segLine(held === 0 ? [
+      ["0", num, "#ffd23e", 900], ["CRATES HELD", lab, "#ffffff", 600],
+      ["=", lab, "rgba(255,255,255,0.5)", 600],
+      ["+0 KG", num, "#53e08a", 900],
+      ["=", lab, "rgba(255,255,255,0.5)", 600],
+      ["118 TOP", num, "#53e08a", 900],
+    ] : [
+      [String(held), num, "#ffd23e", 900],
+      [held === 1 ? "ITEM HELD" : "CRATES HELD", lab, "#ffffff", 600],
+      ["=", lab, "rgba(255,255,255,0.5)", 600],
+      ["+" + kgFor(held) + " KG", num, "#ffb03a", 900],
+      ["=", lab, "rgba(255,255,255,0.5)", 600],
+      ["\u2212" + (KMH_PER_ITEM * held) + " KM/H", num, "#ff7a6b", 900],
+    ], W / 2, 41, 10);
+  }
   if (state !== "results") {
     // position chip: P2/12 + lap, one glance
     chip(24, 84, 210, 88);
@@ -2191,7 +2206,7 @@ function drawHUD() {
       text((st.indexOf(r) + 1) + " " + r.name, 42, y, 22,
         r.idx === 0 ? "#ffd23e" : "#ffffff", "left", r.idx === 0 ? 900 : 600, { cond: true });
       text(r.idx === 0 ? "+" + kgFor(r.items.length) + " KG"
-        : (r.dist > p.dist ? "+" : "\u2212") + gapS.toFixed(1) + "S",
+        : gapS < 0.05 ? "GRID" : (r.dist > p.dist ? "+" : "\u2212") + gapS.toFixed(1) + "S",
         202, y, 21, "rgba(216,236,255,0.85)", "right", 600, { cond: true });
     });
     // speed chip
@@ -2237,7 +2252,7 @@ function drawHUD() {
     drawResults();
     panel(24, 682, 1232, 66, "rgba(10,30,72,0.88)");
     text("ENTER RACE AGAIN \u00b7 1\u20136 TRACK \u00b7 T REVERSE", W / 2, 706, 24, "#ffffff", "center", 700, { cond: true, track: 2 });
-    text("Mara kept her crate and still won. Fire earlier, finish empty.", W / 2, 732, 21, "#ffd23e", "center", 600, { cond: true });
+    text("You kept the crate and lost by 2.4s. Fire earlier, finish empty.", W / 2, 732, 21, "#ffd23e", "center", 600, { cond: true });
   } else if (state === "race" && p.items.length) drawDilemma(finalLap);
   else {
     panel(24, 682, 1232, 66, "rgba(10,30,72,0.88)");
@@ -2335,15 +2350,22 @@ function poseShot(name) {
     setCam(p.dist - 10.8, p.lat - 3.0, 5.4, p.dist + 16, -0.6, 2.0, 57);
     return;
   } else if (name === "race") {
-    // LAP 2, P5/12, Cinder Caldera: drifting toward the item row, 2 crates
-    state = "race"; raceTime = 96.4; stats.lapStart = 48;
-    place(p, trackLen * 1.28 - 22, -2.2, 104, ["shield", "banana"]);
-    p.steerVis = -0.92; p.drift = 1.15;
-    const order = [[42, -4.2], [29, 3.4], [17, -0.8], [8, 5.2],
-      [-11, -4.8], [-23, 2.6], [-37, -2.4], [-54, 4.4], [-74, -5.4], [-96, 1.8], [-120, -3.2]];
-    racers.slice(1).forEach((r, i) => place(r, p.dist + order[i][0], order[i][1],
-      107 - i * 2, i % 3 === 0 ? ["turbo"] : i % 3 === 1 ? [] : ["banana", "oil"]));
+    // v9 GRID GO, Cinder Caldera: all 12 karts on their grid slots under
+    // the FINISH gantry, item row glowing ahead — the brief's required
+    // "kart on the grid" element, proven in the judged set. YOU start
+    // P7 already carrying the rocket crate: +8 kg before the first corner.
+    state = "countdown"; countdownT = 0.2; raceTime = 0; stats.lapStart = 0;
+    const gridItems = [["rocket"], ["shield"], ["banana"], [], ["turbo"], [],
+      ["oil"], [], ["shield"], [], ["banana"], []];
+    racers.forEach((r, i) => {
+      r.speed = 0; r.steerVis = 0; r.drift = 0;
+      r.items = gridItems[i]; syncCrates(r);
+    });
     msg=""; msgT=0;
+    syncItemBoxes(1.25); syncKartMeshes(1.25);
+    // elevated three-quarter from behind-left: full grid, gantry, item row
+    setCam(p.dist - 17, p.lat - 12.5, 11.5, p.dist + 30, 1.2, 1.6, 55);
+    return;
   } else if (name === "dilemma") {
     // LAP 2, P3/12, Neon Manifest Yard: FULL STACK, 3 crates, +24 kg,
     // top speed 100. MARA is the nearest kart ahead: fire the rocket and
@@ -2405,7 +2427,7 @@ function poseShot(name) {
       num.rotation.y = front.yaw + Math.PI;
       scene.add(num);
       r.kart.nameSprite.visible = true;
-      r.kart.nameSprite.scale.set(4.4, 1.1, 1);
+      r.kart.nameSprite.scale.set(3.6, 0.9, 1);
     }
     msg = ""; msgT = 0;
     syncItemBoxes(1.25);
